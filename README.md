@@ -41,21 +41,26 @@ npm run preview      # serves the built app on http://localhost:4173
 The app must be served over **HTTPS** (or plain localhost) for the service
 worker to work on the phone. Two good options:
 
-### Option A (recommended, free, 2 minutes): host on a free static host
+### Option A (recommended): GitHub Pages — already set up
 
-The `dist/` folder is a plain static site. Any of these work and give you
-HTTPS automatically:
+The app is deployed at:
+
+**https://vinodlal.github.io/tpm-learning-quiz/**
+
+To publish any future changes (new questions, styling, etc.):
 
 ```powershell
-npm run build
-# then drag-and-drop the dist folder onto https://app.netlify.com/drop
+cd "C:\My TPM Learning APP- SW ENG\tpm-quiz-app"
+npm run deploy        # builds with the /tpm-learning-quiz/ base and pushes to the gh-pages branch
+git add -A; git commit -m "your change"; git push   # (optional) keep source in sync on main
 ```
 
-(or use Cloudflare Pages / GitHub Pages / Vercel — all free tiers work).
-You get a URL like `https://your-app.netlify.app`.
+Repo: https://github.com/vinodlal/tpm-learning-quiz (source on `main`,
+built site on `gh-pages`). Note: the repo is public, so the question bank
+content is publicly visible.
 
 Then on the **iPhone**:
-1. Open that URL in **Safari**.
+1. Open **https://vinodlal.github.io/tpm-learning-quiz/** in **Safari**.
 2. Let it load once fully (this precaches everything for offline use).
 3. Tap the **Share** button (square with arrow) → **Add to Home Screen** → Add.
 4. Launch from the home screen icon — it opens standalone (no browser bars).
