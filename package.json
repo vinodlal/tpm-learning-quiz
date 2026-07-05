@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "build:pages": "cross-env DEPLOY_BASE=/tpm-learning-quiz/ vite build",
+    "deploy": "npm run build:pages && gh-pages -d dist -m \"deploy to GitHub Pages\""
   },
   "devDependencies": {
+    "cross-env": "^10.1.0",
+    "gh-pages": "^6.3.0",
     "vite": "^6.3.5",
     "vite-plugin-pwa": "^0.21.1"
   }
