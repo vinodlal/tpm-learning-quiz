@@ -1,21 +1,9 @@
-// 30-minute final assessment: 3 progressive levels, 10 minutes each.
-// L1 recall (difficulty 1, pass >= 90%), L2 applied (difficulty 2, pass >= 85%),
-// L3 expert/integration incl. enhancement content (difficulty 3, pass >= 80%).
+// 30-minute final assessment. L1 recall / L2 applied are single-concept;
+// L3 (expert/integration) draws primarily from the Scenario Bank.
 import * as db from './db.js';
-import {
-  state,
-  questions,
-  conceptById,
-  masteryPercent
-} from './store.js';
+import { state, questions, scenarios, conceptById, masteryPercent } from './store.js';
 import { shuffleOptions } from './quiz.js';
-
-const LEVELS = [
-  { n: 1, name: 'Level 1 — Recall', difficulty: 1, pass: 90, minutes: 10 },
-  { n: 2, name: 'Level 2 — Applied', difficulty: 2, pass: 85, minutes: 10 },
-  { n: 3, name: 'Level 3 — Expert & Integration', difficulty: 3, pass: 80, minutes: 10 }
-];
-const PER_LEVEL = 10;
+import { FINAL_LEVELS, pickLevelQuestions } from './pool.js';
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
@@ -23,35 +11,12 @@ function esc(s) {
   }[c]));
 }
 
-function sample(arr, n) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a.slice(0, n);
-}
-
-function pickLevelQuestions(level) {
-  const pool = questions.filter((q) => q.difficulty === level.difficulty);
-  if (level.n === 3) {
-    // guarantee enhancement content in the expert level
-    const enh = sample(pool.filter((q) => q.source_type === 'enhancement'), 3);
-    const rest = sample(
-      pool.filter((q) => !enh.includes(q)),
-      PER_LEVEL - enh.length
-    );
-    return sample([...enh, ...rest], PER_LEVEL);
-  }
-  return sample(pool, PER_LEVEL);
-}
-
 export function renderFinalTest(root, goHome) {
   let timerId = null;
   const attempt = {
     started: new Date().toISOString(),
     levels: [],
-    answers: [], // {question_id, concept_id, level, correct}
+    answers: [], // {id, concept_ids[], level, correct, type}
     passedAll: false
   };
 
@@ -68,8 +33,8 @@ export function renderFinalTest(root, goHome) {
         <p><strong>30-minute timed assessment</strong> — three progressive levels, 10 minutes each:</p>
         <div class="list-item"><span class="name">Level 1 · Recall (difficulty 1)</span><span class="pill">pass ≥ 90%</span></div>
         <div class="list-item"><span class="name">Level 2 · Applied (difficulty 2)</span><span class="pill">pass ≥ 85%</span></div>
-        <div class="list-item"><span class="name">Level 3 · Expert + enhancement content</span><span class="pill">pass ≥ 80%</span></div>
-        <p class="muted">10 questions per level. The timer runs per level; unanswered questions count as wrong when time expires. Failing a level ends the test with a report. You can retake anytime.</p>
+        <div class="list-item"><span class="name">Level 3 · Expert — cross-concept scenarios</span><span class="pill">pass ≥ 80%</span></div>
+        <p class="muted">10 questions per level; Level 3 is mostly multi-topic scenario questions from the Scenario Bank. Timer runs per level; unanswered questions count as wrong at expiry. Failing a level ends the test with a report. Retake anytime.</p>
         <button class="btn" id="startBtn">Start the test</button>
         ${last ? `<button class="btn secondary" id="lastBtn">View last report (${esc(last.started.slice(0, 10))})</button>` : ''}
       </div>`;
@@ -79,12 +44,16 @@ export function renderFinalTest(root, goHome) {
   }
 
   function runLevel(li) {
-    const level = LEVELS[li];
-    const qs = pickLevelQuestions(level);
+    const level = FINAL_LEVELS[li];
+    const qs = pickLevelQuestions(level, questions, scenarios);
     let i = 0;
     let correct = 0;
     let secondsLeft = level.minutes * 60;
     const levelResult = { level: level.n, name: level.name, total: qs.length, correct: 0, pass: level.pass, passed: false, timedOut: false };
+
+    function conceptIdsOf(item) {
+      return item.type === 'scenario' ? item.q.concept_ids : [item.q.concept_id];
+    }
 
     function finishLevel() {
       cleanup();
@@ -93,18 +62,22 @@ export function renderFinalTest(root, goHome) {
       levelResult.percent = pct;
       levelResult.passed = pct >= level.pass;
       attempt.levels.push(levelResult);
-      if (!levelResult.passed || li === LEVELS.length - 1) {
-        attempt.passedAll = levelResult.passed && li === LEVELS.length - 1;
-        return saveAndReport();
+      if (!levelResult.passed || li === FINAL_LEVELS.length - 1) {
+        attempt.passedAll = levelResult.passed && li === FINAL_LEVELS.length - 1;
+        saveAndReport();
+        return;
       }
-      // brief interstitial
       root.innerHTML = `
         <h1>${esc(level.name)} passed ✅</h1>
         <div class="card" style="text-align:center">
           <div class="stat" style="border:none"><div class="num">${pct}%</div><div class="lbl">needed ${level.pass}%</div></div>
-          <button class="btn" id="nextLvl">Start ${esc(LEVELS[li + 1].name)}</button>
+          <button class="btn" id="nextLvl">Start ${esc(FINAL_LEVELS[li + 1].name)}</button>
         </div>`;
       root.querySelector('#nextLvl').addEventListener('click', () => runLevel(li + 1));
+    }
+
+    function fmt(s) {
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     }
 
     function tick() {
@@ -113,31 +86,27 @@ export function renderFinalTest(root, goHome) {
       if (el) el.textContent = fmt(secondsLeft);
       if (secondsLeft <= 0) {
         levelResult.timedOut = true;
-        // unanswered questions count as wrong: record them
         for (let k = i; k < qs.length; k++) {
-          attempt.answers.push({ question_id: qs[k].id, concept_id: qs[k].concept_id, level: level.n, correct: false, unanswered: true });
+          attempt.answers.push({ id: qs[k].q.id, concept_ids: conceptIdsOf(qs[k]), level: level.n, correct: false, type: qs[k].type, unanswered: true });
         }
         finishLevel();
       }
     }
 
-    function fmt(s) {
-      const m = Math.floor(s / 60);
-      const ss = String(s % 60).padStart(2, '0');
-      return `${m}:${ss}`;
-    }
-
     function renderQ() {
-      if (i >= qs.length) return finishLevel();
-      const q = qs[i];
-      const c = conceptById.get(q.concept_id);
+      if (i >= qs.length) { finishLevel(); return; }
+      const item = qs[i];
+      const q = item.q;
       const [opts4, ci] = shuffleOptions(q.options, q.correct_index);
+      const label = item.type === 'scenario'
+        ? `SCENARIO · Parts ${q.parts_covered.join(', ')}`
+        : esc((conceptById.get(q.concept_id) || {}).name || '');
       root.innerHTML = `
         <div class="level-banner">${esc(level.name)} · pass ≥ ${level.pass}%</div>
         <div class="timer" id="timer">${fmt(secondsLeft)}</div>
         <div class="qmeta">
-          <span class="pill">Q ${i + 1} / ${qs.length}</span>
-          <span class="pill">${esc(c.name)}</span>
+          <span class="pill ${item.type === 'scenario' ? 'review' : ''}">Q ${i + 1} / ${qs.length}</span>
+          <span class="pill">${label}</span>
         </div>
         <p class="question-text">${esc(q.question_text)}</p>
         <div id="opts">
@@ -152,7 +121,7 @@ export function renderFinalTest(root, goHome) {
           buttons[ci].classList.add('correct');
           if (!ok) b.classList.add('wrong');
           if (ok) correct++;
-          attempt.answers.push({ question_id: q.id, concept_id: q.concept_id, level: level.n, correct: ok });
+          attempt.answers.push({ id: q.id, concept_ids: conceptIdsOf(item), level: level.n, correct: ok, type: item.type });
           root.querySelector('#after').innerHTML = `
             <div class="explanation">
               <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? 'Correct' : 'Wrong'} — explanation:</div>
@@ -178,13 +147,15 @@ export function renderFinalTest(root, goHome) {
 
   function report(a, readonly) {
     cleanup();
-    // per-concept proficiency: blend course mastery with this attempt's answers
-    const touched = new Map(); // concept_id -> {correct, total}
+    const touched = new Map();
     for (const ans of a.answers) {
-      if (!touched.has(ans.concept_id)) touched.set(ans.concept_id, { correct: 0, total: 0 });
-      const t = touched.get(ans.concept_id);
-      t.total++;
-      if (ans.correct) t.correct++;
+      const ids = ans.concept_ids || (ans.concept_id ? [ans.concept_id] : []);
+      for (const cid of ids) {
+        if (!touched.has(cid)) touched.set(cid, { correct: 0, total: 0 });
+        const t = touched.get(cid);
+        t.total++;
+        if (ans.correct) t.correct++;
+      }
     }
     const rows = [...touched.entries()].map(([cid, t]) => {
       const c = conceptById.get(cid);
@@ -208,24 +179,18 @@ export function renderFinalTest(root, goHome) {
       <div class="card">
         <p>${a.passedAll
           ? '<span class="pass">All three levels passed — course objective met. 🏆</span>'
-          : '<span class="flag">Test ended before passing all levels.</span> Review the flagged concepts below, keep clearing daily reviews, then retake.'}</p>
+          : '<span class="flag">Test ended before passing all levels.</span> Review flagged concepts, clear your reviews, then retake.'}</p>
       </div>
       <h2>Concepts under 80% proficiency (${flagged.length})</h2>
       <div class="card">
         ${flagged.length === 0 ? '<p class="pass">Nothing flagged — every tested concept is at or above 80%.</p>' :
           flagged.map((r) => `
-            <div class="list-item">
-              <span class="name">${esc(r.name)}</span>
-              <span class="flag">${r.prof}%</span>
-            </div>`).join('')}
+            <div class="list-item"><span class="name">${esc(r.name)}</span><span class="flag">${r.prof}%</span></div>`).join('')}
       </div>
       <h2>All tested concepts</h2>
       <div class="card">
         ${rows.map((r) => `
-          <div class="list-item">
-            <span class="name">${esc(r.name)}</span>
-            <span class="${r.prof < 80 ? 'flag' : 'pass'}">${r.prof}%</span>
-          </div>`).join('')}
+          <div class="list-item"><span class="name">${esc(r.name)}</span><span class="${r.prof < 80 ? 'flag' : 'pass'}">${r.prof}%</span></div>`).join('')}
       </div>
       <button class="btn" id="homeBtn">Back to dashboard</button>
       ${readonly ? '' : '<button class="btn secondary" id="retakeBtn">Retake test</button>'}`;
@@ -235,5 +200,5 @@ export function renderFinalTest(root, goHome) {
   }
 
   intro();
-  return cleanup; // caller can cancel timer on navigation
+  return cleanup;
 }

@@ -34,7 +34,7 @@ const badIdx = questions.filter((q) => !(Number.isInteger(q.correct_index) && q.
 check('every question has valid correct_index 0-3', badIdx.length === 0);
 const badExpl = questions.filter((q) => !q.explanation || !q.explanation.trim());
 check('every question has non-empty explanation', badExpl.length === 0);
-const badFields = questions.filter((q) => !q.id || !q.question_text || ![1, 2, 3].includes(q.difficulty) || !(q.day_assigned >= 1 && q.day_assigned <= 21) || !['source', 'enhancement'].includes(q.source_type));
+const badFields = questions.filter((q) => !q.id || !q.question_text || ![1, 2, 3].includes(q.difficulty) || !(q.day_assigned >= 1 && q.day_assigned <= 31) || !['source', 'enhancement'].includes(q.source_type));
 check('every question has id/text/difficulty/day/source_type', badFields.length === 0);
 const dupOptions = questions.filter((q) => new Set(q.options.map((o) => o.trim().toLowerCase())).size !== 4);
 check('no question has duplicate options', dupOptions.length === 0, dupOptions.map((q) => q.id).join(','));
@@ -51,21 +51,14 @@ check('no duplicate question texts', dups === 0);
 const ids = new Set(questions.map((q) => q.id));
 check('no duplicate question ids', ids.size === questions.length);
 
-// 4. curriculum: days 1-21 each have concepts and questions
-for (let d = 1; d <= 21; d++) {
+// 4. curriculum: every part has concepts and questions
+const maxPart = Math.max(...concepts.map((c) => c.day_assigned));
+for (let d = 1; d <= maxPart; d++) {
   const cs = concepts.filter((c) => c.day_assigned === d).length;
   const qs = questions.filter((q) => q.day_assigned === d).length;
-  if (!(cs > 0 && qs > 0)) check(`day ${d} has content`, false, `${cs} concepts, ${qs} questions`);
+  if (!(cs > 0 && qs > 0)) check(`part ${d} has content`, false, `${cs} concepts, ${qs} questions`);
 }
-check('all days 1-21 have concepts and questions', true);
-
-// difficulty phases match day ranges
-const phaseBad = questions.filter((q) => {
-  const ph = q.day_assigned <= 7 ? 1 : q.day_assigned <= 14 ? 2 : 3;
-  return q.difficulty !== ph;
-});
-check('difficulty matches day phase (1-7:d1, 8-14:d2, 15-21:d3)', phaseBad.length === 0,
-  `${phaseBad.length} mismatches`);
+check(`all ${maxPart} course parts have concepts and questions`, true);
 
 // enhancement content present and tagged
 const enh = questions.filter((q) => q.source_type === 'enhancement');

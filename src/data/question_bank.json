@@ -223,7 +223,7 @@
    "correct_index": 0,
    "explanation": "Idempotency means applying the same operation multiple times has the same effect as applying it once — typically via client-generated idempotency keys. Eventual consistency is about replica convergence, backpressure about load signaling, and parallelism about simultaneous execution.",
    "difficulty": 1,
-   "day_assigned": 1,
+   "day_assigned": 2,
    "source_type": "source"
   },
   {
@@ -239,7 +239,7 @@
    "correct_index": 0,
    "explanation": "The client must generate the key before the first attempt so every retry carries the identical key, letting the server recognize duplicates. If the server generated it, a retry would look like a brand-new request and be processed twice — exactly the failure idempotency prevents.",
    "difficulty": 1,
-   "day_assigned": 1,
+   "day_assigned": 2,
    "source_type": "source"
   },
   {
@@ -255,7 +255,7 @@
    "correct_index": 0,
    "explanation": "Backpressure propagates 'slow down' signals upstream so producers don't overwhelm consumers (e.g., TCP flow control, reactive streams, bounded queues). Circuit breaking cuts off calls to failing services, blue-green is a deployment strategy, and read-your-writes is a consistency guarantee.",
    "difficulty": 1,
-   "day_assigned": 1,
+   "day_assigned": 2,
    "source_type": "source"
   },
   {
@@ -271,7 +271,7 @@
    "correct_index": 0,
    "explanation": "With cache-aside, the app must invalidate or expire cached entries when the source changes, otherwise readers get stale data. Caches are much faster than databases (that is their point), they can store any bytes, and cache hits reduce (not increase) DB load.",
    "difficulty": 1,
-   "day_assigned": 1,
+   "day_assigned": 2,
    "source_type": "source"
   },
   {
@@ -287,7 +287,7 @@
    "correct_index": 0,
    "explanation": "Replication maintains redundant copies so the system survives node loss and can serve reads from replicas. Encryption and compression are orthogonal concerns, and splitting tables is partitioning/sharding, not replication.",
    "difficulty": 1,
-   "day_assigned": 1,
+   "day_assigned": 2,
    "source_type": "source"
   },
   {
@@ -415,7 +415,7 @@
    "correct_index": 0,
    "explanation": "A transaction is atomic: if COMMIT never happened, recovery rolls back the partial work (via WAL/MVCC), leaving accounts as if nothing occurred. Keeping the debit without the credit is precisely the inconsistency transactions exist to prevent.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -431,7 +431,7 @@
    "correct_index": 0,
    "explanation": "SAVEPOINT marks a point you can ROLLBACK TO, undoing only the operations after it while keeping the transaction alive. It does not commit anything, write backup files, or expose snapshots to other sessions.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -447,7 +447,7 @@
    "correct_index": 0,
    "explanation": "Durability guarantees committed data survives crashes (WAL + fsync). Atomicity is all-or-nothing within the transaction, isolation prevents interference between concurrent transactions, and consistency ensures valid state transitions — none of them concern post-commit survival.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -463,7 +463,7 @@
    "correct_index": 0,
    "explanation": "Isolation ensures concurrent transactions don't see each other's uncommitted work (dirty reads). Durability is crash survival, atomicity is all-or-nothing, and 'serialization format' is a data-encoding concern, not an ACID property.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -479,7 +479,7 @@
    "correct_index": 0,
    "explanation": "MVCC keeps multiple row versions; readers use a consistent snapshot while writers add new versions, so reads never block writes and vice versa. Exclusive locking and queuing describe lock-based schemes MVCC replaces; duplicating databases is unrelated.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -495,7 +495,7 @@
    "correct_index": 0,
    "explanation": "Old (dead) row versions left by updates/deletes consume space until VACUUM reclaims them; neglecting it causes bloat and transaction-ID wraparound risk. Hourly index rebuilds, nightly exports, and 1-second transaction caps are not MVCC requirements.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -511,7 +511,7 @@
    "correct_index": 0,
    "explanation": "Write-ahead logging records changes sequentially and fsyncs them at commit; after a crash, the WAL is replayed to restore committed state. It is a durability mechanism, not a query cache or compression scheme, and it adds disk writes rather than avoiding them.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -527,7 +527,7 @@
    "correct_index": 0,
    "explanation": "UPDATE takes a row-level (tuple) lock; the second transaction blocks until the first releases it at commit/abort, then proceeds against the new version. Postgres never merges concurrent updates to one row, and the other options are nonsensical.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -543,7 +543,7 @@
    "correct_index": 0,
    "explanation": "This circular wait is a classic deadlock; Postgres's detector finds the cycle after deadlock_timeout and kills one transaction so the other proceeds. It is detected (not undetectable), never allowed to wait forever, and unrelated to phantom reads.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -559,7 +559,7 @@
    "correct_index": 0,
    "explanation": "If every transaction locks resources in the same order, circular waits cannot form. Longer transactions hold locks longer and increase deadlock risk; blind rapid retries can re-trigger the same collision; and disabling locking sacrifices correctness.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -575,7 +575,7 @@
    "correct_index": 0,
    "explanation": "PostgreSQL defaults to Read Committed: each statement sees data committed before it began. Serializable is available but not default; Read Uncommitted exists syntactically but behaves as Read Committed; 'Snapshot-Only' is not a real level.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -591,7 +591,7 @@
    "correct_index": 0,
    "explanation": "A non-repeatable read is re-reading a row and seeing a different committed value — allowed at Read Committed, prevented at Repeatable Read and above. Dirty writes are overwriting uncommitted data, deadlocks are mutual lock waits, and lost updates are overwritten concurrent writes.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -607,7 +607,7 @@
    "correct_index": 0,
    "explanation": "The planner estimates costs using statistics gathered by ANALYZE — row counts, value distributions, selectivity — and picks the cheapest plan. Table names, wall-clock time, and connection counts play no role in plan selection.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -623,7 +623,7 @@
    "correct_index": 0,
    "explanation": "A highly selective query doing a seq scan usually means no suitable index exists (or stats are stale) — adding an index on the filtered columns lets the planner do an index scan. Bandwidth and instance size don't fix plan choice, and disabling autovacuum makes statistics and bloat worse.",
    "difficulty": 1,
-   "day_assigned": 2,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -639,7 +639,7 @@
    "correct_index": 0,
    "explanation": "A B-tree keeps sorted keys in a balanced tree, so equality/range lookups descend in logarithmic time rather than reading all rows. Indexes are not RAM pinning, compression, or replication mechanisms.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -655,7 +655,7 @@
    "correct_index": 0,
    "explanation": "Each index is an extra structure maintained on every write, so over-indexing degrades write throughput and increases storage/vacuum work. Reads generally benefit or are unaffected; tables never become read-only from indexing, and backups still work.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -671,7 +671,7 @@
    "correct_index": 0,
    "explanation": "Synchronous replication makes commit wait for replica acknowledgment — zero data loss (RPO=0) on failover, at the cost of latency. Async replicas may lag, risking recent-commit loss. Replicas are read-only either way, replication is continuous, and replicas hold full copies.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -687,7 +687,7 @@
    "correct_index": 0,
    "explanation": "MVCC leaves dead tuples behind; VACUUM removes them, prevents table bloat, and (critically) freezes old transaction IDs to avoid wraparound. It does not encrypt data, merge shards, or compress WAL.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -703,7 +703,7 @@
    "correct_index": 0,
    "explanation": "Partition pruning lets date-filtered queries touch only matching partitions, and dropping an old partition is a metadata operation instead of a massive DELETE. Partitioning aims to speed relevant queries, has nothing to do with encryption, and there is no 1GB requirement.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -719,7 +719,7 @@
    "correct_index": 0,
    "explanation": "EXPLAIN ANALYZE reveals the plan, row estimates vs. actuals, and the slow nodes — you optimize based on evidence. Indexing every column harms writes and may not help; restarting or rewriting the app doesn't address the plan.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -735,7 +735,7 @@
    "correct_index": 0,
    "explanation": "Postgres forks one backend process per connection (several MB each), so thousands of direct connections exhaust memory — the root reason for PgBouncer/RDS Proxy. Connections are not free threads, not multiplexed into one process natively, and not table rows.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -751,7 +751,7 @@
    "correct_index": 0,
    "explanation": "OLAP handles analytical scans and aggregations over huge datasets (columnar stores, warehouses); OLTP handles many small transactional reads/writes by key. Single-row inserts, updates, and point lookups are classic OLTP operations.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -767,7 +767,7 @@
    "correct_index": 0,
    "explanation": "T-family instances accrue CPU credits during idle periods and spend them during bursts — ideal for spiky, low-average workloads. Sustained full-CPU work exhausts credits (throttling or extra cost); GPU jobs need P/G families; local NVMe needs storage-optimized types.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -783,7 +783,7 @@
    "correct_index": 0,
    "explanation": "Private subnets have no inbound internet route; the NAT gateway allows outbound-only traffic (updates, APIs), so servers cannot be directly attacked. Speed is unchanged, NAT is not encryption, and pricing is not the motivation.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -799,7 +799,7 @@
    "correct_index": 0,
    "explanation": "Least privilege limits blast radius when credentials leak. Blanket admin, shared keys, and routine root usage are all classic anti-patterns that auditors and attackers alike look for.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -815,7 +815,7 @@
    "correct_index": 0,
    "explanation": "When no warm environment exists, Lambda provisions one (load code, init runtime) adding latency — the cold start. Provisioned concurrency mitigates it. It is not a crash, a geographic notion, or billing behavior.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -831,7 +831,7 @@
    "correct_index": 0,
    "explanation": "Multi-AZ maintains a synchronously replicated standby and fails over automatically — it is an availability feature. It does not add writable masters (use read replicas for reads), does not shard, and costs more, not less.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -847,7 +847,7 @@
    "correct_index": 0,
    "explanation": "Aurora separates compute from a shared distributed storage layer writing 6 copies across 3 AZs, enabling fast failover and up to 15 low-lag read replicas off the same storage. It is not single-EBS, not memory-only, and replicas share storage instead of maintaining independent copies.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -863,7 +863,7 @@
    "correct_index": 0,
    "explanation": "RDS Proxy maintains a warm connection pool and multiplexes thousands of Lambda invocations onto few DB connections, also speeding failover. CloudFront is a CDN, SQS is a queue, and WAF is a firewall — none manage DB connections.",
    "difficulty": 1,
-   "day_assigned": 3,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -879,7 +879,7 @@
    "correct_index": 0,
    "explanation": "Metrics are the measured time-series data; alarms watch a metric (or expression) and fire actions (SNS, Auto Scaling) when thresholds breach. Logs are a separate concept, metrics cover all services, and dashboards coexist with alarms.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -895,7 +895,7 @@
    "correct_index": 0,
    "explanation": "EKS is managed Kubernetes — the full K8s API, Helm charts, operators, and multi-cloud portability, at the price of complexity. ECS is simpler and AWS-proprietary. Both run containers; a single cron job needs neither's overhead (Lambda/ECS scheduled task suffices).",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -911,7 +911,7 @@
    "correct_index": 0,
    "explanation": "Target tracking continuously adjusts capacity to hold a metric at the target (e.g., CPU 50%) — the recommended default. Manual and scheduled scaling don't react to load, and lifecycle hooks are for custom actions during instance launch/termination.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -927,7 +927,7 @@
    "correct_index": 0,
    "explanation": "Latency-based routing answers DNS queries with the region offering the lowest measured latency for that user. Simple returns one static record set, failover switches to a standby on health-check failure, and multivalue returns several healthy records without latency awareness.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -943,7 +943,7 @@
    "correct_index": 0,
    "explanation": "Since 2020 S3 delivers strong read-after-write consistency for all objects, and its design target is 11 nines durability via redundant storage. The eventual-consistency caveat is outdated, and no size-based consistency tiers exist.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -959,7 +959,7 @@
    "correct_index": 0,
    "explanation": "CloudFront is a CDN: it caches and serves content from global edge locations, cutting RTT and origin load. It does not touch database writes, IAM evaluation, or instance boot speed.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -975,7 +975,7 @@
    "correct_index": 0,
    "explanation": "DynamoDB spreads data and throughput by partition key hash; low-cardinality or celebrity keys concentrate traffic and cause throttling regardless of provisioned capacity. Pricing is by capacity/requests, IAM is separate, and the key is definitely not cosmetic.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -991,7 +991,7 @@
    "correct_index": 0,
    "explanation": "AZs are physically separate data centers; multi-AZ deployment survives a full facility failure. It offers no protection against code bugs, human deletion (need backups/versioning), or inefficient queries — those fail identically in every AZ.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -1007,7 +1007,7 @@
    "correct_index": 0,
    "explanation": "RPO (Recovery Point Objective) bounds acceptable data loss — replication/backups must be at most 5 minutes behind. RTO (Recovery Time Objective) bounds downtime — service must be back within 1 hour. The second option swaps them; the others are unrelated.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -1023,7 +1023,7 @@
    "correct_index": 0,
    "explanation": "Consensus (Raft, Paxos) lets a cluster agree on state — who is leader, what the log order is — even when nodes crash or messages are delayed. It is not about compression, does not replace storage, and has nothing to do with operating systems.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -1039,7 +1039,7 @@
    "correct_index": 0,
    "explanation": "Raft followers detect missing heartbeats via election timeout, become candidates, and win with a majority vote — ensuring at most one leader per term. The cluster does not halt permanently, multiple simultaneous leaders are prevented by majority voting, and clients play no role in elections.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -1055,7 +1055,7 @@
    "correct_index": 0,
    "explanation": "Any two majorities share at least one node, so committed entries survive leader changes — the overlap is the safety argument. It is not artificial throttling or superstition, and it specifically prevents (not enables) minority partitions from committing.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -1071,7 +1071,7 @@
    "correct_index": 0,
    "explanation": "Multi-Paxos amortizes the prepare phase by keeping a distinguished leader for many rounds, making it practical for replicated logs. Majorities are still required, it works with typical odd-sized clusters, and consistency is preserved.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -1087,7 +1087,7 @@
    "correct_index": 0,
    "explanation": "A consumer group load-balances partitions across members; each partition goes to one member, giving ordered, parallel consumption. Within a group messages are not duplicated to all members (that is separate groups), retention is time/size-based (not delete-on-read), and producers are independent of groups.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -1103,7 +1103,7 @@
    "correct_index": 0,
    "explanation": "Kafka orders messages per partition; consumers see each partition's messages in append order. Cross-partition and cross-topic ordering are not guaranteed — which is why choosing a partition key (e.g., account ID) that groups related events matters.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -1119,7 +1119,7 @@
    "correct_index": 0,
    "explanation": "A streaming log persists events for a retention window; consumers track their own offsets and can replay history — unlike queues that delete messages once consumed. Streams handle massive volume, queues do not inherently lose messages, and neither requires HTTP.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -1135,7 +1135,7 @@
    "correct_index": 0,
    "explanation": "Queues decouple producers from consumers, absorb bursts, and provide retry/DLQ semantics — perfect for async work like sending emails or processing uploads. Synchronous needs require direct calls, microsecond delivery is unrealistic for queues, and a single-service system has nothing to decouple.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -1151,7 +1151,7 @@
    "correct_index": 0,
    "explanation": "CQRS splits command handling (writes, validated against a domain model) from query handling (reads, often denormalized projections). It is a data-architecture pattern — not a frontend/backend split, a security separation, or a testing practice.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -1167,7 +1167,7 @@
    "correct_index": 0,
    "explanation": "Event sourcing stores every state change as an immutable event; state is a fold/replay of the log (with snapshots as an optimization only). Mutable row updates and caches are exactly what the pattern replaces as truth.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -1183,7 +1183,7 @@
    "correct_index": 0,
    "explanation": "A saga is a sequence of local transactions with compensations for rollback — refund and restock undo the completed steps. Sagas exist precisely to avoid cross-service 2PC locks; ignoring failure loses consistency, and infinite blocking retries defeat the pattern's purpose.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -1199,7 +1199,7 @@
    "correct_index": 0,
    "explanation": "Choreographed sagas emit/consume events peer-to-peer (loose coupling, harder to trace); orchestrated sagas use a coordinator that commands each step (clear flow, single point to manage). The second option reverses the definitions.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -1215,7 +1215,7 @@
    "correct_index": 0,
    "explanation": "Without expiry, a client that crashes while holding the lock deadlocks the system; TTL guarantees eventual release. Redis can store persistent keys fine, TTL is for safety not speed, and no encryption is involved. Fencing tokens additionally guard against expired-but-alive holders.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -1231,7 +1231,7 @@
    "correct_index": 0,
    "explanation": "Instances come and go with autoscaling and deployments; discovery (Consul, K8s DNS, Eureka) maps a service name to live, healthy endpoints. It is not about payloads, docs, or code storage.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -1247,7 +1247,7 @@
    "correct_index": 0,
    "explanation": "The classic mesh model injects an Envoy sidecar per pod; sidecars handle mTLS, retries, and telemetry transparently, so app code stays unchanged. That is the opposite of in-app TLS handling; gateway-only TLS leaves east-west traffic unencrypted; databases are unrelated.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -1263,7 +1263,7 @@
    "correct_index": 0,
    "explanation": "Networks can always duplicate or lose messages; 'exactly-once' is an end-to-end effect built from idempotent producers, transactional writes, and consumer-side deduplication. Hardware, TCP flags, or duplicate sends don't produce exactly-once semantics.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -1279,7 +1279,7 @@
    "correct_index": 0,
    "explanation": "A single leader serializes writes so replicas apply the same ordered log — avoiding split-brain conflicts. It is not resource allocation or seniority ranking, and followers often do serve reads.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -1295,7 +1295,7 @@
    "correct_index": 0,
    "explanation": "W+R>N (3+3>5) forces overlap: at least one node in every read quorum holds the latest write. Nodes are not always identical (that's the point of quorums), reads only need R nodes, and the guarantee is mathematical, not probabilistic.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -1311,7 +1311,7 @@
    "correct_index": 0,
    "explanation": "The recursive resolver walks the hierarchy: root points to the TLD (.com), the TLD points to the domain's authoritative server, which returns the record. Root servers only delegate — they do not store every record — and the other orders are backwards.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1327,7 +1327,7 @@
    "correct_index": 0,
    "explanation": "TCP's handshake (SYN, SYN-ACK, ACK) synchronizes sequence numbers so both sides can provide ordered, reliable, acknowledged delivery. Certificates/ciphers belong to the TLS handshake that follows; HTTP headers come after that; DNS happens before connecting.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1343,7 +1343,7 @@
    "correct_index": 0,
    "explanation": "The certificate binds the server's public key to its domain, signed by a CA the client trusts — authenticating the server and enabling key exchange. Traffic encryption uses session keys negotiated afterward; certificates complement (not replace) keys; cookies are an HTTP concept.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1359,7 +1359,7 @@
    "correct_index": 0,
    "explanation": "Layer 4 balances TCP/UDP connections blindly and fast; Layer 7 parses HTTP to route by URL/header, do sticky sessions, and transform requests. Both come as hardware or software, both support health checks, and TLS termination is optional at either layer.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1375,7 +1375,7 @@
    "correct_index": 0,
    "explanation": "A reverse proxy offloads TLS, caches static content, compresses responses, and routes/balances to backends — hiding internal structure. It aims to speed things up, apps can open sockets fine, and it complements rather than replaces firewalls.",
    "difficulty": 1,
-   "day_assigned": 4,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1391,7 +1391,7 @@
    "correct_index": 0,
    "explanation": "CDNs cache content at edges near users; cache hits are served entirely from the edge, slashing origin traffic and latency. The origin hardware is untouched, URL length is irrelevant, and no protocol conversion to FTP occurs.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1407,7 +1407,7 @@
    "correct_index": 0,
    "explanation": "Network Address Translation maps many private IPs to one public IP using a translation table of ports. DNS round robin distributes names to IPs, anycast advertises one IP from many sites, and SNI selects certificates — none share a single IP outward.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1423,7 +1423,7 @@
    "correct_index": 0,
    "explanation": "HTTPS provides confidentiality and integrity; plain HTTP exposes passwords to anyone on the path and allows tampering. Speed benefits (HTTP/2) are incidental, HTTP carries POST fine, and caching is not the security issue.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1439,7 +1439,7 @@
    "correct_index": 0,
    "explanation": "WebSockets provide a persistent full-duplex connection ideal for server-push, low-latency streams like live prices or chat. Form submissions, file downloads, and batch jobs are classic request/response or offline patterns with no push requirement.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -1455,7 +1455,7 @@
    "correct_index": 0,
    "explanation": "Anycast relies on BGP: routers forward packets toward the nearest place announcing that prefix — used by DNS roots and CDNs for latency and DDoS absorption. No central assignment, client choice, or special browser support is involved.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -1471,7 +1471,7 @@
    "correct_index": 0,
    "explanation": "gRPC encodes compact binary Protobuf (cheap to serialize/parse) and multiplexes many streams over one HTTP/2 connection. It still crosses the network, has no default response cache, and does not use JSON at all.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -1487,7 +1487,7 @@
    "correct_index": 0,
    "explanation": "A gateway centralizes edge concerns — authn/z, throttling, routing, TLS, transformation — so services don't duplicate them. Domain logic and persistence belong in services (a gateway with business logic becomes a monolith), and UI or ML concerns are elsewhere entirely.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -1503,7 +1503,7 @@
    "correct_index": 0,
    "explanation": "Containers isolate processes via namespaces/cgroups on a shared kernel — starting in milliseconds with tiny overhead; VMs boot a full guest OS on virtual hardware. That kernel-sharing distinction is exactly why containers are lighter but weaker isolation.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1519,7 +1519,7 @@
    "correct_index": 0,
    "explanation": "Docker caches layers; putting rarely-changing dependency installation before frequently-changing source copies means most builds reuse the cached install. There is no ordering rule or npm restriction, and no encryption happens.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1535,7 +1535,7 @@
    "correct_index": 0,
    "explanation": "The control plane is the API server (front door), etcd (state store), scheduler (pod placement), and controller manager (reconciliation loops). kubelet/kube-proxy/runtime run on worker nodes; Ingress/Service/Pod are API objects; Docker Hub and Helm are external tools.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1551,7 +1551,7 @@
    "correct_index": 0,
    "explanation": "A pod groups one or more containers sharing localhost networking and storage, scheduled as a unit — the basis for sidecar patterns. Pods commonly hold a single container (that works fine); cost and image concepts are unrelated.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1567,7 +1567,7 @@
    "correct_index": 0,
    "explanation": "Deployments constantly replace pods (new IPs); a Service gives a stable endpoint (ClusterIP/DNS name) that tracks healthy pods via label selectors. Pods can receive traffic directly but unreliably; Services hold no data and never build images.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1583,7 +1583,7 @@
    "correct_index": 0,
    "explanation": "Ingress is the L7 layer: one load balancer routes to many services by hostname/path with central TLS. LoadBalancer Services are L4, one external LB per service. Scheduling, storage, and backups are unrelated concerns.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1599,7 +1599,7 @@
    "correct_index": 0,
    "explanation": "StatefulSets give ordered startup, stable names (pg-0, pg-1), and a dedicated PVC per replica — required by databases and quorum systems. Stateless APIs fit Deployments, one-off work fits Jobs, and static content behind a CDN needs no state identity.",
    "difficulty": 1,
-   "day_assigned": 5,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1615,7 +1615,7 @@
    "correct_index": 0,
    "explanation": "HPA scales horizontally (replica count) on metrics; VPA adjusts per-pod resource requests; KEDA drives scaling from external signals (Kafka lag, SQS depth) including scale-to-zero. The second option misattributes all three, and KEDA is neither a database nor a kubelet replacement.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -1631,7 +1631,7 @@
    "correct_index": 0,
    "explanation": "The K8s network model gives each pod an IP and requires flat pod-to-pod reachability without NAT; NetworkPolicies must be added to restrict it. Traffic is open (not blocked) by default, spans nodes, and never routes through the API server.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -1647,7 +1647,7 @@
    "correct_index": 0,
    "explanation": "Affinity/nodeSelector steers GPU pods to GPU nodes; tainting GPU nodes keeps ordinary pods off unless they tolerate the taint — together giving exclusive placement. Separate clusters are unnecessary, and names or replica counts do not affect scheduling constraints.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -1663,7 +1663,7 @@
    "correct_index": 0,
    "explanation": "Base64 is encoding, not encryption; hardening means etcd encryption at rest, tight RBAC, and often External Secrets/Vault integration. Secrets do store credentials, have no default hourly expiry, and are not auto-logged.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1679,7 +1679,7 @@
    "correct_index": 0,
    "explanation": "Helm charts template and package manifests with values per environment, tracking releases with upgrade/rollback. It does not change the runtime, replace etcd, or review code.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -1695,7 +1695,7 @@
    "correct_index": 0,
    "explanation": "RED metrics measure what users experience: traffic, failures, and response times (p95/p99). Hardware temperature matters operationally but is not user-facing, and commit counts or code size are development metrics, not runtime health.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 24,
    "source_type": "source"
   },
   {
@@ -1711,7 +1711,7 @@
    "correct_index": 0,
    "explanation": "Structured fields make logs machine-searchable — filter by request_id across services, aggregate by error code. JSON is usually larger than plain text, offers no security by itself, and text logs store fine (they are just hard to query).",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 24,
    "source_type": "source"
   },
   {
@@ -1727,7 +1727,7 @@
    "correct_index": 0,
    "explanation": "One trace (with a propagated trace ID) covers the request end-to-end; each service/operation contributes spans with timing and parent-child links. The second option inverts the hierarchy; traces/spans are their own signal, distinct from logs, metrics, and dashboards.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 24,
    "source_type": "source"
   },
   {
@@ -1743,7 +1743,7 @@
    "correct_index": 0,
    "explanation": "OTel standardizes instrumentation (APIs, SDKs, the OTLP protocol, and the Collector) so telemetry is portable across vendors like Jaeger, Prometheus, Datadog. It is a CNCF standard rather than a single-vendor product, and certainly not an OS or queue.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 24,
    "source_type": "source"
   },
   {
@@ -1759,7 +1759,7 @@
    "correct_index": 0,
    "explanation": "The IC runs the response: assigning owners, tracking hypotheses, handling stakeholder comms, deciding on mitigations. Combining IC with hands-on debugging loses situational awareness. Debugging obviously continues — by others — and the rest are nonsense.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -1775,7 +1775,7 @@
    "correct_index": 0,
    "explanation": "Blameless culture assumes competent people acting on available information; the goal is fixing systems (guardrails, alerts, automation) not assigning fault — which encourages full disclosure. Analysis and documentation are done thoroughly; secrecy is the opposite of the practice.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -1791,7 +1791,7 @@
    "correct_index": 0,
    "explanation": "Error budget = 1 − SLO: the tolerable unreliability. Teams ship freely while budget remains and freeze/harden when it is burned — an objective feature-vs-reliability arbiter. It is not money, a review quota, or artificial latency.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -1807,7 +1807,7 @@
    "correct_index": 0,
    "explanation": "You measure an SLI (e.g., fraction of requests under 300ms), set an SLO target (99.9%), and sign an SLA — a customer contract usually looser than the SLO, with remedies. The second option scrambles the roles; only the SLA is contractual.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -1823,7 +1823,7 @@
    "correct_index": 0,
    "explanation": "Capacity planning forecasts demand (seasonality, launches), models resource needs (often with queueing theory), and plans headroom for spikes and N+1 failures — balancing risk against cost. It cannot control growth, and max-size hardware or dropping monitoring are not strategies.",
    "difficulty": 1,
-   "day_assigned": 6,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -1839,7 +1839,7 @@
    "correct_index": 0,
    "explanation": "Chaos engineering states a hypothesis ('killing one AZ keeps checkout available'), limits blast radius, measures outcomes, and stops on harm. Reckless destruction, dev-only testing, or blinding yourself by disabling alerts all miss the discipline.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -1855,7 +1855,7 @@
    "correct_index": 0,
    "explanation": "Actionable, symptom-based alerting (e.g., error-budget burn rates) fights fatigue; cause-level signals belong on dashboards for diagnosis. More noise, broader blasts, or weekend spam worsen the exact problem being solved.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 24,
    "source_type": "source"
   },
   {
@@ -1871,7 +1871,7 @@
    "correct_index": 0,
    "explanation": "Good runbooks are executable: exact queries, commands, dashboards links, escalation criteria — validated regularly. Long prose, blame lists, and vague advice all fail the sleepy-responder test.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -1887,7 +1887,7 @@
    "correct_index": 0,
    "explanation": "The memory hierarchy spans orders of magnitude: L1 ~1ns, L2 ~4ns, L3 ~10s of ns, RAM ~100ns. Cache-unfriendly access patterns (pointer chasing, random access) stall pipelines. Misses are a performance issue, not corruption; they affect every architecture; and RAM is far slower than cache.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -1903,7 +1903,7 @@
    "correct_index": 0,
    "explanation": "Each process sees a private virtual address space; the OS maps pages to physical frames lazily (page faults load on demand, enabling overcommit and isolation). Sizes differ, GPUs are unrelated, and the last option reverses the sharing model.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -1919,7 +1919,7 @@
    "correct_index": 0,
    "explanation": "L = λ × W = 100 × 0.2 = 20. Little's Law connects arrival rate, latency, and concurrency — essential for sizing thread pools and connection pools. The other numbers come from dividing or multiplying incorrectly.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 22,
    "source_type": "source"
   },
   {
@@ -1935,7 +1935,7 @@
    "correct_index": 0,
    "explanation": "Queueing theory (M/M/1: W ≈ S/(1−ρ)) shows delay curves hockey-stick as ρ→1: at 80% wait is 4× service time, at 95% it is 19×. That is why capacity planning targets headroom. Overheating and packet-drop cliffs are not the mechanism, and latency is decidedly not flat.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 22,
    "source_type": "source"
   },
   {
@@ -1951,7 +1951,7 @@
    "correct_index": 0,
    "explanation": "HDD random I/O pays ~ms seek+rotation per operation versus streaming at full bandwidth; SSDs narrow but do not erase the gap (prefetch, channel parallelism, write amplification). This is why databases favor sequential structures like WAL and LSM trees.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -1967,7 +1967,7 @@
    "correct_index": 0,
    "explanation": "Tail latency compounds with fan-out: with 100 parallel calls, P(at least one ≥ p99) ≈ 63%. Medians hide the suffering of the slowest requests, which often correlate with your biggest customers. It is not noise, and acceptability depends on the product.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 22,
    "source_type": "source"
   },
   {
@@ -1983,7 +1983,7 @@
    "correct_index": 0,
    "explanation": "Flame graphs aggregate stack samples: x-width = fraction of samples (time), y = call depth. Wide plateaus are optimization targets. They are a profiling artifact, not network, disk, or testing visualizations.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 22,
    "source_type": "source"
   },
   {
@@ -1999,7 +1999,7 @@
    "correct_index": 0,
    "explanation": "NUMA machines have per-socket memory controllers; cross-socket (remote) access adds interconnect latency (often 1.5-2×). Databases and JVMs pin memory/threads for locality. Caching still works, no encryption is involved, and CPUs (not just GPUs) are the subject.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -2015,7 +2015,7 @@
    "correct_index": 0,
    "explanation": "Lock-free structures use atomic compare-and-swap loops so no thread can stall others by holding a lock. They are notoriously harder to write correctly (ABA problem, memory ordering), still require careful design against races, and depend fundamentally on atomic instructions.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -2031,7 +2031,7 @@
    "correct_index": 0,
    "explanation": "Vector DBs (Pinecone, Weaviate, pgvector) store embeddings and answer k-nearest-neighbor queries with ANN indexes (HNSW, IVF) trading tiny recall loss for huge speed. They are not SQL-text, filename, or metadata indexes.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2047,7 +2047,7 @@
    "correct_index": 0,
    "explanation": "Embedding models place similar meanings close together in high-dimensional space; cosine/dot-product distance then ranks by semantic relatedness — matching 'car' with 'automobile' despite zero keyword overlap. Compression, encryption, and translation are not the mechanism.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2063,7 +2063,7 @@
    "correct_index": 0,
    "explanation": "RAG = embed query → retrieve top-k relevant chunks → augment the prompt → generate a grounded answer, reducing hallucination without retraining. No fine-tuning occurs per query, results are synthesized rather than linked, and RAG is an architecture, not phrasing.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2079,7 +2079,7 @@
    "correct_index": 0,
    "explanation": "Agents run a loop (reason → act via tools → observe → adjust) to accomplish multi-step tasks autonomously. Model size is independent, chatbots run on GPUs too, and agents absolutely make mistakes — hence guardrails and human oversight.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -2095,7 +2095,7 @@
    "correct_index": 0,
    "explanation": "ML systems degrade when input data drifts from training data; MLOps adds data/model versioning, feature pipelines, deployment patterns, and drift monitoring with retraining triggers. It complements rather than replaces people and testing.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2111,7 +2111,7 @@
    "correct_index": 0,
    "explanation": "Platform teams build paved roads — templates, pipelines, self-service portals — reducing cognitive load and standardizing quality. Per-team bespoke infra and ticket-driven ops are the anti-patterns it replaces; it is an internal capability, not outsourcing.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -2127,7 +2127,7 @@
    "correct_index": 0,
    "explanation": "An IDP is the product form of platform engineering: scaffolding a new service with CI/CD, observability, and security defaults in minutes. It serves internal developers, not customers or app stores, and works with (not instead of) version control.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -2143,7 +2143,7 @@
    "correct_index": 0,
    "explanation": "Feature stores (Feast, Tecton) centralize feature definitions with offline (training) and online (serving) access, killing train/serve skew and duplication. Feature flags are a deployment concept, notebooks are unrelated, and warehouses remain for analytics.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2159,7 +2159,7 @@
    "correct_index": 0,
    "explanation": "Autoregressive decoding streams the full weight set per token; arithmetic intensity is low, so HBM bandwidth is the ceiling — motivating quantization, batching, and KV-cache tricks. GPUs have abundant compute; disk and network are not the per-token path.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2175,7 +2175,7 @@
    "correct_index": 0,
    "explanation": "Few-shot exemplars and explicit step-by-step reasoning dramatically improve multi-step task accuracy. Caps add nothing, aggressive shortening removes needed context, and repetition wastes tokens.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2191,7 +2191,7 @@
    "correct_index": 0,
    "explanation": "Generative outputs vary in correctness, tone, safety, and grounding; teams build eval sets, rubric scoring (often LLM-as-judge with human calibration), and run them on every prompt/model change. The other options are plainly false.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -2207,7 +2207,7 @@
    "correct_index": 0,
    "explanation": "Connection setup is expensive (network round trips, auth, per-connection server memory); pools keep warm connections and hand them out per request. Databases allow many connections (finite, though), and staleness/TCP claims are false.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -2223,7 +2223,7 @@
    "correct_index": 0,
    "explanation": "Long-running work belongs in background workers consuming a queue; the API acknowledges quickly (202 + status endpoint). Blocking requests ties up servers and times out; queues don't accelerate point reads; and payments need careful synchronous or orchestrated flows, not fire-and-forget.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -2239,7 +2239,7 @@
    "correct_index": 0,
    "explanation": "Replica lag means recently written data may be missing on a replica; session-critical reads (e.g., after checkout) go to the primary or use lag-aware routing. Replicas serve reads (that is their purpose) and are read-only — writes are refused, not dropped.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -2255,7 +2255,7 @@
    "correct_index": 0,
    "explanation": "Cache-aside keeps the app in charge: read cache → miss → read DB → populate cache. Write-through/write-behind are different patterns; Redis-only writes lose durability; and full preloading is warming, not cache-aside.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -2271,7 +2271,7 @@
    "correct_index": 0,
    "explanation": "Multiplexing removes head-of-line request queuing, compression cuts payloads, keep-alive avoids handshakes, and ETag/Cache-Control enable conditional requests. Disabling caching and per-asset connections are the classic mistakes; XML is typically bulkier.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -2287,7 +2287,7 @@
    "correct_index": 0,
    "explanation": "Token bucket refills at rate r with burst capacity b: brief spikes pass, sustained abuse is throttled. Fixed windows also suffer boundary bursts (2× at window edges). Counters are implementable but cruder; both need state.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -2303,7 +2303,7 @@
    "correct_index": 0,
    "explanation": "If scale-out at 70% CPU and scale-in at 65% with no cooldown, capacity oscillates as load hovers between them. Fix with hysteresis (wider gap), cooldowns, and stabilization windows. Multiple metrics, max limits, and tags do not cause flapping.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -2319,7 +2319,7 @@
    "correct_index": 0,
    "explanation": "Dynamic acceleration terminates TLS near users, reuses warm origin connections, and routes over optimized paths — cutting RTT even for uncacheable calls. POST bodies are not cached by default, no code is rewritten, and 'cannot help' is outdated.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -2335,7 +2335,7 @@
    "correct_index": 0,
    "explanation": "Find the top queries by total time, inspect their plans for regressions (seq scans, bad estimates), and verify vacuum is keeping up (dead tuples, table bloat). Reboots and log deletion are noise, hardware may mask rather than fix, and migration is a last resort.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -2351,7 +2351,7 @@
    "correct_index": 0,
    "explanation": "AuthN = identity verification (passwords, passkeys, MFA); AuthZ = permission checking (roles, policies) after identity is known. Order is authN then authZ, they are distinct, and both apply to every principal.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2367,7 +2367,7 @@
    "correct_index": 0,
    "explanation": "The front channel (browser redirects) is leaky (history, logs, referrers); the code is single-use and useless without the back-channel exchange (with client secret or PKCE). The code is not itself an access token, and the other options are nonsense.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2383,7 +2383,7 @@
    "correct_index": 0,
    "explanation": "OAuth 2.0 is authorization (delegated access); OIDC adds authentication: ID tokens carrying who the user is, issued by an identity provider with discovery and standard claims. It is not about transport, replication, or password storage.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2399,7 +2399,7 @@
    "correct_index": 0,
    "explanation": "The signature guarantees integrity and issuer authenticity, but anyone holding a valid token can use it until expiry — so keep lifetimes short, use refresh rotation, and consider sender-binding. JWTs are typically signed (readable), not encrypted, and replay of a valid stolen token still works.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2415,7 +2415,7 @@
    "correct_index": 0,
    "explanation": "RBAC's value is manageable indirection: define roles (teller, auditor), attach permissions, assign users to roles — auditable and consistent. Hand-maintained per-user lists and universal admin defeat the model; cookies are transport, not policy storage.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2431,7 +2431,7 @@
    "correct_index": 0,
    "explanation": "Zero Trust replaces perimeter thinking ('inside = trusted') with continuous verification: identity, device posture, least privilege per request. VPN-based implicit trust and permanent grants are exactly what it rejects.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2447,7 +2447,7 @@
    "correct_index": 0,
    "explanation": "WebAuthn credentials bind to the real origin, so a phishing site gets nothing; SMS codes can be phished in real time or SIM-swapped. Cost is not the security argument, passkeys need an authenticator device, and attackers demonstrably do send texts.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2463,7 +2463,7 @@
    "correct_index": 0,
    "explanation": "Defense-in-depth for APIs: throttle, validate inputs strictly (schema), enforce auth on every route, sanitize errors. Stack traces leak internals, unvalidated input invites injection, and shared public keys destroy accountability.",
    "difficulty": 1,
-   "day_assigned": 7,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2479,7 +2479,7 @@
    "correct_index": 0,
    "explanation": "The user-facing decision (approve/decline) needs a synchronous response; the email is naturally decoupled, retryable, and latency-insensitive — perfect for a queue. Reversing them either delays checkout on email or leaves payment status unknown.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -2495,7 +2495,7 @@
    "correct_index": 0,
    "explanation": "GraphQL lets clients request exactly the fields they need across related entities, killing over/under-fetching for complex UIs. Simple CRUD is cleaner in REST, file transfer is awkward in GraphQL, and high-performance internal RPC favors gRPC.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -2511,7 +2511,7 @@
    "correct_index": 0,
    "explanation": "After the open period, half-open lets limited probes through: success closes the circuit (normal), failure re-opens it (continue failing fast). It is the controlled recovery test — not a permanent block, surge, or bypass.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -2527,7 +2527,7 @@
    "correct_index": 0,
    "explanation": "Mutual TLS gives cryptographic identity both ways with automatic rotation (e.g., SPIFFE/Istio short-lived certs), eliminating static bearer secrets. Keys are implementable but leak-prone; you still need authz on top of authn; and certificates definitely expire — short lifetimes are the feature.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -2543,7 +2543,7 @@
    "correct_index": 0,
    "explanation": "Public traffic passes edge protections (DDoS, WAF), then the gateway enforces auth/quotas before reaching private services. Direct pod exposure removes every control layer, databases belong deepest not outermost, and security-by-obscurity is not security.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -2559,7 +2559,7 @@
    "correct_index": 0,
    "explanation": "EDA decouples in time and topology: producers publish facts, any number of consumers react independently. Synchronous mesh calls and shared databases are the coupling it avoids, and schemas matter more (event contracts), not less.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -2575,7 +2575,7 @@
    "correct_index": 0,
    "explanation": "Naive resolvers fetch children individually (1 query for the list + N for members). DataLoader coalesces same-tick lookups into one batched query. The other options misstate GraphQL entirely.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -2591,7 +2591,7 @@
    "correct_index": 0,
    "explanation": "Signed webhooks (HMAC over body+timestamp with a shared secret) prove origin and block replay/forgery. Well-formed JSON proves nothing about origin; webhooks are POSTs; and unverified IP folklore is brittle and spoofable at worst.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -2607,7 +2607,7 @@
    "correct_index": 0,
    "explanation": "Parameterization separates code from data: input is bound to placeholders, so 'OR 1=1' stays a literal string. XSS is an output-encoding problem, DDoS is availability, and password strength is authentication policy — different defenses.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 27,
    "source_type": "source"
   },
   {
@@ -2623,7 +2623,7 @@
    "correct_index": 0,
    "explanation": ".env files leak via git history, CI logs, and images, and never rotate; managers give encryption at rest, fine-grained access with audit trails, and rotation APIs. Speed and price are not the arguments, and nothing makes public secrets safe.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 26,
    "source_type": "source"
   },
   {
@@ -2639,7 +2639,7 @@
    "correct_index": 0,
    "explanation": "At-rest encryption (disk, DB, backup) guards stored data if media or snapshots are stolen; TLS protects data in motion (MITM). Phishing and side channels require entirely different controls. Complete programs need both at-rest and in-transit.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 27,
    "source_type": "source"
   },
   {
@@ -2655,7 +2655,7 @@
    "correct_index": 0,
    "explanation": "Least-privilege containers (non-root, minimal caps, read-only FS), scanned pinned images, and default-deny networking shrink blast radius. Privileged mode, mutable latest tags, and shared cluster-admin are the classic critical misconfigurations.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 27,
    "source_type": "source"
   },
   {
@@ -2671,7 +2671,7 @@
    "correct_index": 0,
    "explanation": "WAFs operate at L7, matching attack signatures in paths, headers, and bodies; network firewalls operate at L3/L4 on addresses and ports. Neither replaces TLS, L3/4 firewalls don't parse HTTP bodies, and the layers are complementary.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 27,
    "source_type": "source"
   },
   {
@@ -2687,7 +2687,7 @@
    "correct_index": 0,
    "explanation": "Static analysis finds code-level flaws (injection sinks, hardcoded secrets) pre-deploy; dynamic testing finds runtime issues (auth bypass, misconfig) by attacking a running instance. License scanning is SCA, a third category, and DAST is a defender's tool.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 27,
    "source_type": "source"
   },
   {
@@ -2703,7 +2703,7 @@
    "correct_index": 0,
    "explanation": "Layered controls — WAF/DDoS at edge, segmented subnets and security groups, host hardening, app auth, data encryption — force attackers through many barriers. Single-perimeter thinking, redundant same-key crypto, and secrecy of diagrams provide no depth.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 27,
    "source_type": "source"
   },
   {
@@ -2719,7 +2719,7 @@
    "correct_index": 0,
    "explanation": "Each AZ is one or more isolated data centers with independent infrastructure; spreading replicas across them (with sync replication in-region) makes single-facility failure a non-event. AZs are physically separate, multi-AZ costs more (cross-AZ traffic, standby capacity), and DNS has no such requirement.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -2735,7 +2735,7 @@
    "correct_index": 0,
    "explanation": "Multi-region adds data-replication consistency problems, doubled infrastructure, and operational overhead — justified by compliance, latency to distant users, or surviving a regional outage. It is not a default, not a per-server performance fix, and backups are still required.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -2751,7 +2751,7 @@
    "correct_index": 0,
    "explanation": "Cells are self-contained stack copies (compute+data) with customers sharded across them; a bad deploy or poison workload takes down one cell, not everyone. Bigger services and shared pools widen blast radius — the opposite goal. Cells are an application-level construct, distinct from AZs.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -2767,7 +2767,7 @@
    "correct_index": 0,
    "explanation": "Cross-AZ hops cost real money and latency at scale, so architectures use zone-aware routing (same-AZ preference) while keeping failover ability. The traffic is neither free nor instant, zones hold vast capacity, and DNS domains are unrelated.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -2783,7 +2783,7 @@
    "correct_index": 0,
    "explanation": "Health-check-driven ejection plus N+1 capacity planning makes AZ failure self-healing. Regional reboots amplify damage, deliberately loading a sick zone harms users, and automated failover cannot wait on tickets.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -2799,7 +2799,7 @@
    "correct_index": 0,
    "explanation": "Edge functions (CloudFront Functions, Workers) execute logic milliseconds from users — validating tokens or routing before touching origin. Origins remain for state and heavy compute, edges have finite resources, and dynamic (not just video) benefits are the point.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 8,
    "source_type": "source"
   },
   {
@@ -2815,7 +2815,7 @@
    "correct_index": 0,
    "explanation": "Partner access goes through a hardened, quota'd gateway with separate identity and stable versioned contracts, keeping internal topology private. Exposing cluster DNS, granting cluster VPNs, or sharing DB credentials are severe security failures.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -2831,7 +2831,7 @@
    "correct_index": 0,
    "explanation": "Sensitive authentication data (track data, CVV, PINs) may never be retained after authorization — encryption does not make it permissible. Names, masked PANs, and expiry dates may be stored under protection requirements.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2847,7 +2847,7 @@
    "correct_index": 0,
    "explanation": "Scope follows the data: tokenizing PANs and segmenting networks keeps most systems out of the CDE, cutting audit burden and risk. Spreading encrypted data everywhere expands scope; enlarging the CDE is backwards; and outsourcing to compliant processors (e.g., Stripe) is a common scope-reduction move.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2863,7 +2863,7 @@
    "correct_index": 0,
    "explanation": "Type I says controls are suitably designed today; Type II proves they actually operated over months — which is why enterprise buyers demand Type II. Both cover the trust criteria broadly, Type II is the harder one, and SOC 2 is a CPA-firm attestation, not a government cert.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2879,7 +2879,7 @@
    "correct_index": 0,
    "explanation": "Business associates processing PHI must sign BAAs and implement HIPAA safeguards; violations bring direct liability. Patents and uptime SLAs are unrelated, and HIPAA obligations extend well beyond hospitals to their vendors.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2895,7 +2895,7 @@
    "correct_index": 0,
    "explanation": "GDPR Article 5 mandates minimization: adequate, relevant, limited to what is necessary. Retention must also be limited (not indefinite), and consent must be explicit and specific — never automatic.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2911,7 +2911,7 @@
    "correct_index": 0,
    "explanation": "ISO 27001 certifies that an organization runs a systematic ISMS: identify risks, apply and audit controls, improve continuously. It is an international management-system standard, not code style, cabling, or vendor marketing.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2927,7 +2927,7 @@
    "correct_index": 0,
    "explanation": "AWS manages hardware, hypervisor, and facilities; the customer owns guest OS patching, configuration, data, and IAM for IaaS like EC2. Managed services shift more to AWS, but EC2 OS patching is squarely yours.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2943,7 +2943,7 @@
    "correct_index": 0,
    "explanation": "Policy-as-code turns controls (encryption on, no public buckets, MFA enforced) into machine-checked rules evaluated continuously and in pipelines — evidence generation becomes automatic. PDFs and yearly spreadsheets are the manual state it replaces.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2959,7 +2959,7 @@
    "correct_index": 0,
    "explanation": "Each framework has a domain: SOC 2 (B2B trust), HIPAA (US health data), PCI-DSS (payment cards), ISO 27001 (global ISMS), GDPR (EU personal data — a law, not US). No single cert satisfies all; enterprises typically require the relevant stack.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -2975,7 +2975,7 @@
    "correct_index": 0,
    "explanation": "Autoscaling means pool_size × pod_count connections; a burst from 10 to 50 pods can slam max_connections. Pods reuse connections fine, K8s doesn't block DB traffic, and VMs use pools too — the difference is elastic pod count.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -2991,7 +2991,7 @@
    "correct_index": 0,
    "explanation": "The PostgreSQL-community heuristic ties concurrency to what the server can actually execute (cores + I/O wait overlap); beyond that, extra connections contend and slow everyone. Per-user multiplication and unlimited pools are how databases fall over; single-connection is a bottleneck.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3007,7 +3007,7 @@
    "correct_index": 0,
    "explanation": "50 pods × 20 = 1,000 potential connections against a 500 cap: errors, failed pods, cascading retries. Postgres backends are real processes with real limits, nothing shares 'fairly' automatically, and HPA doesn't know about your database — this is the HPA connection explosion.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3023,7 +3023,7 @@
    "correct_index": 0,
    "explanation": "Transaction mode leases a real backend connection per transaction and returns it to the pool immediately — idle app connections cost nothing server-side. Caveat: session state (prepared statements, SET) breaks across leases. It does not skip transactions, compress SQL, or parallelize a single connection.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3039,7 +3039,7 @@
    "correct_index": 0,
    "explanation": "RDS Proxy is managed (multi-AZ, IAM/Secrets integration, connection multiplexing, ~66% faster failover) — ideal for Lambda bursts. It adds some latency and cost; PgBouncer remains excellent for K8s-native fine-tuned control.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3055,7 +3055,7 @@
    "correct_index": 0,
    "explanation": "Backends consume real RAM (each sort/hash can use work_mem), and more processes mean more contention — the fix for connection pressure is pooling, not a bigger cap. Postgres accepts large values (unwisely), and they slow rather than speed queries.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3071,7 +3071,7 @@
    "correct_index": 0,
    "explanation": "Exhaustion shows as connection errors and pool-wait timeouts; triage with pg_stat_activity, kill idle-in-transaction sessions, add PgBouncer/RDS Proxy, fix leak sources (missing connection.close()). Disk, DNS, and GPU symptoms are different failure classes.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3087,7 +3087,7 @@
    "correct_index": 0,
    "explanation": "Async replica lag breaks read-your-writes; session-critical post-write reads use the primary (or lag-gated routing). Large SELECTs, analytics, and JOIN-heavy reporting are ideal replica offload candidates.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -3103,7 +3103,7 @@
    "correct_index": 0,
    "explanation": "Graceful shutdown is cooperative: stop accepting (readiness/preStop delay), drain active work on SIGTERM, exit before SIGKILL at the grace deadline. K8s sends signals but the app must handle them; instant scale-to-zero and Service deletion cause the very connection resets you're avoiding.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3119,7 +3119,7 @@
    "correct_index": 0,
    "explanation": "KEDA's scalers poll external systems (Kafka lag, SQS depth, PostgreSQL queries) and drive HPA — waking workers when work exists and scaling to zero when idle. CPU-only is HPA's default limitation; native external metrics require adapters; and KEDA is a scaler, not a datastore.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3135,7 +3135,7 @@
    "correct_index": 0,
    "explanation": "A sidecar pools locally (transparent, per-pod control) but total server connections still scale with pod count; a central PgBouncer tier caps global connections. Limits still exist, central poolers run HA fine, and apps just point at localhost — no code change.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3151,7 +3151,7 @@
    "correct_index": 0,
    "explanation": "Noisy-neighbor control requires enforced isolation: bounded per-tenant pools, statement timeouts, and possibly tenant sharding/cells. Unlimited shared pools let one tenant exhaust everything, and superuser access is a security catastrophe.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 23,
    "source_type": "source"
   },
   {
@@ -3167,7 +3167,7 @@
    "correct_index": 0,
    "explanation": "With no instance-local session data, scaling out, rolling deploys, and failover need no session migration or stickiness. Crashes still happen (they're just cheap), local-file state is the anti-pattern, and load balancers prefer stateless targets.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -3183,7 +3183,7 @@
    "correct_index": 0,
    "explanation": "Open state = fail fast: callers get instant errors/fallbacks instead of burning threads on timeouts, and the sick service gets breathing room. Queueing defeats the purpose, extra traffic worsens it, and breakers don't restart dependencies.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -3199,7 +3199,7 @@
    "correct_index": 0,
    "explanation": "WAL-before-data plus checkpoints is the recovery contract: committed = in the log, so replay restores it. RAM-only would lose everything, replicas aren't required for crash recovery, and rewriting data files per commit would be ruinously slow — WAL exists to avoid exactly that.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -3215,7 +3215,7 @@
    "correct_index": 0,
    "explanation": "At-least-once delivery means duplicates are normal; consumers must dedupe via idempotency keys (Redis/DB unique constraint) and acknowledge repeats without reprocessing. HTTP has no dedup, nobody fixes it downstream automatically, and blocking the sender breaks the integration.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -3231,7 +3231,7 @@
    "correct_index": 0,
    "explanation": "DB commit + Kafka publish is not atomic; the outbox stores the event in the same transaction as business data, and a relay (polling or Debezium CDC) publishes it reliably afterward. Concurrent row writes are locking/MVCC territory, and the rest are unrelated.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -3247,7 +3247,7 @@
    "correct_index": 0,
    "explanation": "Each covers a distinct failure mode: hung calls (timeout), transient blips (retry — capped and jittered to avoid storms), resource exhaustion (bulkhead isolation). Retries without timeouts hang forever; bulkheads isolate rather than accelerate; and the trio applies to any dependency.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -3263,7 +3263,7 @@
    "correct_index": 0,
    "explanation": "Poison messages move to the DLQ after N failed attempts so the main queue keeps flowing; teams must monitor it, diagnose causes, and replay fixed messages. First-failure routing skips legitimate retries, success never DLQs, and nothing drains a DLQ by itself.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -3279,7 +3279,7 @@
    "correct_index": 0,
    "explanation": "Blue-green = instant full cutover with instant rollback (flip back); canary = progressive exposure (1%→10%→100%) with metric gates catching issues on a small blast radius. Blue-green is the one paying for two full stacks; its rollback is its superpower; and canaries have nothing to do with timing.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -3295,7 +3295,7 @@
    "correct_index": 0,
    "explanation": "Flags separate deploy (code present, off) from release (turned on for cohorts), enabling gradual rollouts, A/B tests, and instant disable on trouble. They don't replace review or testing, and they avoid forks rather than create them — though stale flags need cleanup discipline.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -3311,7 +3311,7 @@
    "correct_index": 0,
    "explanation": "Materialized views trade freshness for read speed: dashboards, leaderboards, reporting rollups. Millisecond-fresh requirements defeat the refresh model, base tables remain the source of truth, and credentials belong in auth systems with hashing.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -3327,7 +3327,7 @@
    "correct_index": 0,
    "explanation": "On the hash ring, a new node takes over one arc; modulo (hash % N) remaps almost everything when N changes. Virtual nodes smooth the load. Full rehash and full replication are exactly what it avoids.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -3343,7 +3343,7 @@
    "correct_index": 0,
    "explanation": "Write-path invalidation (delete-on-write, or CDC-driven like Debezium→cache) bounds staleness to milliseconds; TTLs catch missed invalidations. Infinite TTL guarantees staleness, hope is not a strategy, and daily restarts mean up to 24h of stale data plus stampedes.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -3359,7 +3359,7 @@
    "correct_index": 0,
    "explanation": "Foundation models (GPT, Claude, Llama) learn general capabilities from massive corpora; downstream tasks reuse them via prompts, RAG, or fine-tunes — replacing the one-model-per-task pipeline. They span modalities, need enormous training data, and are billions of parameters.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3375,7 +3375,7 @@
    "correct_index": 0,
    "explanation": "Pretraining learns language and knowledge; RLHF (or DPO variants) tunes behavior toward preferred responses using human preference data. Grammar comes from pretraining, compression is quantization/distillation, and the architecture stays attention-based.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3391,7 +3391,7 @@
    "correct_index": 0,
    "explanation": "Chunk size/overlap determines what a retrieval hit contains: too big buries the answer in noise, too small orphan-splits it. Structure-aware splitting (headings, sentences) and tuned overlap are core levers. Embeddings inherit chunking decisions; model size is untouched.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 29,
    "source_type": "source"
   },
   {
@@ -3407,7 +3407,7 @@
    "correct_index": 0,
    "explanation": "LangGraph models agent workflows as state machines/graphs — loops (retry until success), conditional edges, persistence — where simple chains are linear. LangChain does call LLMs (that is its job), and neither compiles Python.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3423,7 +3423,7 @@
    "correct_index": 0,
    "explanation": "Multi-agent designs commonly add evaluator/critic agents for quality gates (code review agents, safety checkers). Speculative decoding is an inference speed trick, and sharding/round-robin are infrastructure patterns, not agent roles.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3439,7 +3439,7 @@
    "correct_index": 0,
    "explanation": "LoRA freezes base weights and learns tiny rank-decomposition adapters (often <1% of parameters), making tuning affordable (QLoRA even on one GPU) and letting one base serve many adapters. Full fine-tuning can still win at the frontier, data is required, and the base stays untouched.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3455,7 +3455,7 @@
    "correct_index": 0,
    "explanation": "Governance = knowing what models run where (inventory), tiering risk (EU AI Act style), gating high-risk uses, logging decisions, and keeping humans accountable. Documentation bans and ungoverned deployment are the failure modes it prevents.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 31,
    "source_type": "source"
   },
   {
@@ -3471,7 +3471,7 @@
    "correct_index": 0,
    "explanation": "Responsible AI requires disaggregated evaluation — overall accuracy can mask harmful subgroup gaps — plus remediation and documentation (model cards). Concealment and willful blindness are ethical and often legal violations (fair lending laws).",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 31,
    "source_type": "source"
   },
   {
@@ -3487,7 +3487,7 @@
    "correct_index": 0,
    "explanation": "LLMs cannot cleanly separate trusted instructions from untrusted text, so hostile content ('ignore previous instructions...') can hijack behavior — especially dangerous with tool-using agents. Defenses (input filtering, privilege separation, human confirmation) mitigate but don't eliminate. It is OWASP LLM #1.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3503,7 +3503,7 @@
    "correct_index": 0,
    "explanation": "LLM features need cost telemetry (tokens), quality evals (automated + sampled human), and prompt/model version tracking to catch regressions — alongside classic latency/errors. CPU alone misses everything that makes LLM behavior distinct.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3519,7 +3519,7 @@
    "correct_index": 0,
    "explanation": "Regulated domains (fair lending, HIPAA) demand explainable, auditable, human-accountable decision processes. Autonomous adverse decisions without recourse invite legal action, log deletion destroys required evidence, and PHI in public training data violates privacy law.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 31,
    "source_type": "source"
   },
   {
@@ -3535,7 +3535,7 @@
    "correct_index": 0,
    "explanation": "Multimodal models fuse modalities in a shared embedding space, enabling cross-modal tasks (image Q&A, audio transcription+reasoning). Server count and multilinguality are different notions, and a zip of separate models has no shared understanding.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 30,
    "source_type": "source"
   },
   {
@@ -3551,7 +3551,7 @@
    "correct_index": 0,
    "explanation": "PACELC: if Partition then A-vs-C, Else L-vs-C. Synchronous replication costs latency every write, not just during partitions — that everyday trade-off is the insight. It extends (not contradicts) CAP and applies to any distributed store.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3567,7 +3567,7 @@
    "correct_index": 0,
    "explanation": "FLP proves guaranteed-terminating deterministic consensus is impossible when message delays are unbounded and one process may crash. Real systems circumvent it with partial synchrony assumptions, randomization, or failure detectors (Raft's timeouts) — consensus works in practice, just not with FLP's absolute guarantee.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3583,7 +3583,7 @@
    "correct_index": 0,
    "explanation": "BFT (PBFT, blockchain consensus) handles adversarial nodes, needing 3f+1 nodes and message authentication versus 2f+1 for crash faults. Crash-stop is the weaker model Raft/Paxos assume; BFT costs more replicas, not fewer.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3599,7 +3599,7 @@
    "correct_index": 0,
    "explanation": "Speedup limit = 1/serial_fraction = 1/0.1 = 10×. However many cores you add, the serial 10% still takes its time. This is why removing serial bottlenecks (locks, single writers) matters more than adding hardware.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 22,
    "source_type": "source"
   },
   {
@@ -3615,7 +3615,7 @@
    "correct_index": 0,
    "explanation": "SMR = deterministic state machine + agreed operation order (Raft/Paxos log) = identical replicas; the foundation of etcd, ZooKeeper, and replicated databases. File copies are backups, code diversity breaks determinism, and CPU state is not the abstraction.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3631,7 +3631,7 @@
    "correct_index": 0,
    "explanation": "Lamport timestamps respect causality one-way: causes have smaller stamps, but smaller stamps don't imply causation, and concurrent events get arbitrary relative order. They are logical counters — no wall-clock meaning, no physical sync, no concurrency detection (vector clocks add that).",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3647,7 +3647,7 @@
    "correct_index": 0,
    "explanation": "Vector clocks carry one counter per node; incomparable vectors reveal concurrency — exactly what Dynamo-style systems use to spot conflicting writes needing resolution. They cost more space than Lamport scalars, have no physical-time meaning, and detect (not prevent) conflicts.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3663,7 +3663,7 @@
    "correct_index": 0,
    "explanation": "HLC timestamps track physical time closely while preserving happened-before through a logical component — giving causality-safe, wall-clock-comparable timestamps. NTP sync still bounds skew, pure physical clocks violate causality under skew, and atomic clocks (Spanner TrueTime) are a different, costlier approach.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3679,7 +3679,7 @@
    "correct_index": 0,
    "explanation": "Skew breaks timestamp-based ordering: last-writer-wins may pick the wrong write, leases may expire early/late, causally-later events appear earlier. That is why systems use NTP/PTP bounds, logical/hybrid clocks, or uncertainty intervals (Spanner). The physical-impossibility options are jokes.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3695,7 +3695,7 @@
    "correct_index": 0,
    "explanation": "Markers propagate through channels; each node records its state on first marker and channel messages until markers arrive on all channels — yielding a consistent cut while the system keeps running. It is precisely a no-pause protocol, not a disk backup or hardware telemetry.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3791,7 +3791,7 @@
    "correct_index": 0,
    "explanation": "ZooKeeper exposes a filesystem-like znode tree replicated via ZAB consensus; ephemeral nodes vanish with client sessions (perfect for liveness/locks) and sequential nodes give ordering (elections, queues). It is none of SQL, blob storage, or a pub/sub broker.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3807,7 +3807,7 @@
    "correct_index": 0,
    "explanation": "etcd is the source of truth behind the API server; controllers watch etcd-backed resources and reconcile. Losing etcd quorum freezes cluster changes. Running containers is kubelet/runtime work, balancing is kube-proxy/Services, and image building is external.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3823,7 +3823,7 @@
    "correct_index": 0,
    "explanation": "Consul bundles service catalog + health checking + KV + mesh (mTLS service-to-service) with WAN federation. It does have a KV store, is not a runtime, and runs cross-platform.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3839,7 +3839,7 @@
    "correct_index": 0,
    "explanation": "Gossip spreads membership info in O(log N) rounds with constant per-node bandwidth; indirect probes reduce false positives. All-pairs pinging is O(N²), central masters are bottlenecks/SPOFs, and huge clusters (Consul, Cassandra) run gossip in production.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 13,
    "source_type": "source"
   },
   {
@@ -3855,7 +3855,7 @@
    "correct_index": 0,
    "explanation": "W+R>N guarantees read and write quorums intersect: 2+2>3. W=1,R=1 gives 2≤3 (stale reads possible); W=1,R=2 on N=5 gives 3≤5; W=0 means unacknowledged writes. Choose per operation: strong for balances, eventual for catalogs.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3871,7 +3871,7 @@
    "correct_index": 0,
    "explanation": "Causal consistency preserves cause-before-effect visibility (reply never appears before the message it answers) while allowing unrelated ops to interleave freely — cheaper than linearizability. Single global order is sequential/linearizable territory, and latest-read is linearizability.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3887,7 +3887,7 @@
    "correct_index": 0,
    "explanation": "Sequential consistency = one agreed interleaving respecting each thread's order; it may lag real time (that stronger real-time condition is linearizability). It orders all operations, deterministically for all observers.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3903,7 +3903,7 @@
    "correct_index": 0,
    "explanation": "Linearizability adds the real-time constraint — each operation appears to take effect atomically between its start and end. That is why it costs coordination (consensus, quorums). It restricts (not expands) orderings and forbids stale reads.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3919,7 +3919,7 @@
    "correct_index": 0,
    "explanation": "Serializability is the gold-standard isolation for multi-operation transactions (equivalent to some serial order); linearizability is about single-object operations respecting real time. Strict serializability combines both. Packets and CSS are unrelated.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -3935,7 +3935,7 @@
    "correct_index": 0,
    "explanation": "OCC skips lock overhead and shines when conflicts are rare (read-heavy, well-partitioned writes); under heavy contention it wastes work on constant retries and locking wins. High-conflict and no-retry scenarios are OCC's worst cases.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 3,
    "source_type": "source"
   },
   {
@@ -3951,7 +3951,7 @@
    "correct_index": 0,
    "explanation": "CAS compares the current value; a value that round-tripped A→B→A passes the check while the structure's meaning changed (classic in lock-free stacks with recycled nodes). Tagged pointers/version numbers fix it. The other options are nonsense.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -3967,7 +3967,7 @@
    "correct_index": 0,
    "explanation": "Lock-free guarantees system-wide progress (someone finishes) but individual threads can starve retrying; wait-free bounds every thread's steps. Both are non-blocking and rely on atomics; neither uses locks.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -3983,7 +3983,7 @@
    "correct_index": 0,
    "explanation": "Time-bounded ownership guarantees liveness after failures. The subtle hazard: a paused holder may act after expiry — which is why fencing tokens (monotonic numbers checked by the resource) are still needed. Permanent locks + crash = deadlock.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 14,
    "source_type": "source"
   },
   {
@@ -3999,7 +3999,7 @@
    "correct_index": 0,
    "explanation": "Liveness is ongoing: periodic heartbeats with phi-accrual or timeout thresholds detect failures while tolerating jitter. Too-aggressive timeouts cause false failovers (flapping); too-lazy ones delay recovery. Heartbeats carry liveness, not app data.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -4015,7 +4015,7 @@
    "correct_index": 0,
    "explanation": "Poison messages must exit the main flow after bounded retries — with enough metadata (error, attempts, timestamps) for diagnosis and safe replay. Infinite retries block partitions, silent drops lose data, and fleet restarts don't fix bad payloads.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -4031,7 +4031,7 @@
    "correct_index": 0,
    "explanation": "Hedging attacks stragglers: if the first replica is slow, a backup request usually returns fast; issued after the p95 mark, overhead is ~5% extra requests. Requests must be idempotent, and cancellation limits waste. Median is unaffected; GPUs irrelevant.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -4047,7 +4047,7 @@
    "correct_index": 0,
    "explanation": "Periodic consistent snapshots of operator state + source offsets (Flink's barrier mechanism) let a failed job resume where it left off with exactly-once state semantics. It is a recovery mechanism, not hardware tuning, deletion, or state elimination.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4063,7 +4063,7 @@
    "correct_index": 0,
    "explanation": "At-least-once retries until acknowledgment: nothing is lost, but retries create duplicates — hence idempotent consumers/dedup. Lost-but-not-duplicated is at-most-once; exactly-once needs end-to-end machinery; ordering is a separate guarantee.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -4079,7 +4079,7 @@
    "correct_index": 0,
    "explanation": "LSM buffers writes in memory and flushes sorted runs sequentially — enormous write throughput; reads may check multiple levels (mitigated by Bloom filters), and compaction costs I/O. B-trees favor reads/point-lookups and scale fine; nothing avoids disk writes entirely.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -4095,7 +4095,7 @@
    "correct_index": 0,
    "explanation": "Commit = append+fsync of a small record; random data-page writes happen later, batched at checkpoints. That sequential-commit trick is the core insight of write-ahead logging shared by databases and Kafka alike. Security and readability are unrelated.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -4111,7 +4111,7 @@
    "correct_index": 0,
    "explanation": "Each tuple carries creator and deleter XIDs; a snapshot decides which versions each transaction sees. This is how readers and writers avoid blocking — and why dead versions accumulate for VACUUM. The other options misread the names.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -4127,7 +4127,7 @@
    "correct_index": 0,
    "explanation": "Cost-based optimizers live on statistics; bulk loads skew distributions until ANALYZE refreshes them, causing wrong join orders or scan choices. Standards don't change plans, encryption affects raw speed not plan choice, and schemas persist.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 4,
    "source_type": "source"
   },
   {
@@ -4143,7 +4143,7 @@
    "correct_index": 0,
    "explanation": "Session windows group activity bursts separated by idle gaps (user sessions, device activity). Tumbling windows are fixed-size non-overlapping, sliding windows overlap at fixed intervals — neither adapts to per-key activity gaps.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4159,7 +4159,7 @@
    "correct_index": 0,
    "explanation": "Event time ≠ arrival time; watermarks estimate 'no events older than T remain', triggering window computation. Allowed-lateness handles stragglers after the watermark (update or side-output). It is a correctness/latency trade-off mechanism, unrelated to security or images.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4175,7 +4175,7 @@
    "correct_index": 0,
    "explanation": "Lambda runs dual batch+stream code paths (double maintenance); Kappa keeps one stream processor and reprocesses by replaying retained history (e.g., Kafka). It is unrelated to AWS Lambda, and history retention is what enables replay.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4191,7 +4191,7 @@
    "correct_index": 0,
    "explanation": "Streaming SQL runs standing queries that emit updates continuously — democratizing stream processing beyond Java/Scala specialists. Static-only querying is classic SQL, and it complements (not replaces) code or batch processing.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4207,7 +4207,7 @@
    "correct_index": 0,
    "explanation": "Protobuf is smaller (binary, field tags), faster to parse, and schema-versioned — ideal for internal RPC at scale. JSON wins for human readability/editing and browser-native use; comments and hand-editing favor YAML/JSON.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4223,7 +4223,7 @@
    "correct_index": 0,
    "explanation": "Analytics touch few columns of many rows: columnar layout slashes I/O and compresses superbly (RLE, dictionary). Row stores excel at OLTP point reads/writes — columnar is worse there. Encryption is separate.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4239,7 +4239,7 @@
    "correct_index": 0,
    "explanation": "Backward compatibility means new-schema readers handle old messages (defaults fill missing fields). That decouples producer/consumer deployment. Type changes and required-field removal break compatibility; the registry blocks incompatible changes, not all changes.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4255,7 +4255,7 @@
    "correct_index": 0,
    "explanation": "S3 shards objects redundantly across facilities, constantly verifies checksums, and repairs from redundancy. Single drives fail at ~1-2%/year, RAID 0 has zero redundancy, and durability is server-side — not user re-uploads.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -4271,7 +4271,7 @@
    "correct_index": 0,
    "explanation": "Databases need low-latency raw volumes (EBS); shared POSIX access fits file services (EFS); massive unstructured data with HTTP access fits objects (S3). Databases on object storage (high-latency, no partial update) and HTTP block volumes mismatch the access patterns.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -4287,7 +4287,7 @@
    "correct_index": 0,
    "explanation": "Semi-sync = quorum-of-one (or K) acknowledgment: stronger than async (which can lose recent commits on failover) and cheaper than waiting for every replica. The all-replica and no-ack options describe full-sync and fire-and-forget async extremes.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 5,
    "source_type": "source"
   },
   {
@@ -4303,7 +4303,7 @@
    "correct_index": 0,
    "explanation": "Accepting writes in multiple regions means concurrent conflicting updates are inevitable; resolution strategy is the core design decision. Active-active improves local latency and regional survivability — those are its benefits, not problems — and DNS is unaffected.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -4319,7 +4319,7 @@
    "correct_index": 0,
    "explanation": "Lineage tracks data flow end-to-end (source → ETL → tables → dashboards/models) for impact analysis, debugging, and compliance (GDPR data mapping). The other options are irrelevant to data governance.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4335,7 +4335,7 @@
    "correct_index": 0,
    "explanation": "Production chaos is safe when scoped small (1% traffic, one AZ) and instrumented with kill switches on SLO impact. Peak-time blind experiments, hypothesis-free poking, and disabled rollbacks convert learning exercises into outages.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -4351,7 +4351,7 @@
    "correct_index": 0,
    "explanation": "Degradation prioritizes: core transactions stay up while enhancements are disabled or served stale. Equal failure and crashes destroy the business function; unbounded queues add latency until timeout collapse — load shedding beats infinite queuing.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -4367,7 +4367,7 @@
    "correct_index": 0,
    "explanation": "Sagas order steps as compensatable → pivot → retryable: once the pivot commits (e.g., money moved externally), you cannot compensate backward — remaining steps must eventually succeed. It is a design-ordering concept, not the first step or a failure state.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -4383,7 +4383,7 @@
    "correct_index": 0,
    "explanation": "Projections are updated asynchronously from events; a just-written change may briefly be absent from queries. Teams design for it (return the write result, show pending states). Fresher-than-write reads are impossible, and separate models are the whole point.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -4399,7 +4399,7 @@
    "correct_index": 0,
    "explanation": "The scheduler filters (predicates: resources, nodeSelector, taints) then scores (spreading, bin-packing, affinity weights) then binds. Randomness, container preferences, and alphabetical order are not scheduling mechanisms.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -4415,7 +4415,7 @@
    "correct_index": 0,
    "explanation": "Latent sector errors and cosmic-ray flips corrupt stored data unnoticed; scrubbing reads and verifies checksums, healing from replicas/parity while redundancy still exists. It is corruption detection — not performance exercise, retention policy, or compression.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 9,
    "source_type": "source"
   },
   {
@@ -4431,7 +4431,7 @@
    "correct_index": 0,
    "explanation": "Auth checks and reserves funds in real time (issuer approval); capture finalizes the charge, and settlement nets funds between banks — possibly days later. The sequence is auth → capture → settlement; e-commerce often captures at fulfillment.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 31,
    "source_type": "source"
   },
   {
@@ -4447,7 +4447,7 @@
    "correct_index": 0,
    "explanation": "Production fraud stacks layer deterministic rules (velocity checks, blocklists — explainable, instant) with model scores (feature-rich patterns), routing uncertain cases to analysts. Each alone misses too much or blocks too many legit users; fraud losses are material.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 31,
    "source_type": "source"
   },
   {
@@ -4463,7 +4463,7 @@
    "correct_index": 0,
    "explanation": "Reactive systems stay responsive under failure (resilient) and load (elastic), built on asynchronous message passing (message-driven) with backpressure. The other lists are not the manifesto — synchronous blocking is its explicit opposite.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 18,
    "source_type": "source"
   },
   {
@@ -4479,7 +4479,7 @@
    "correct_index": 0,
    "explanation": "io_uring queues requests in shared memory rings, cutting syscall overhead and providing genuine async file I/O (which epoll never handled — epoll is readiness-based for sockets). It reduces threads/syscalls; the kernel still does the work; and epoll is Linux.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 21,
    "source_type": "source"
   },
   {
@@ -4495,7 +4495,7 @@
    "correct_index": 0,
    "explanation": "Namespaces make a process see its own world; cgroups meter and cap what it consumes — containers are processes wearing both. The second option swaps them; containers are not VMs; Docker packaged existing kernel features.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 11,
    "source_type": "source"
   },
   {
@@ -4527,7 +4527,7 @@
    "correct_index": 0,
    "explanation": "BGP exchanges reachability between networks (ASes); its trust-by-default design enabled famous hijacks, now countered by RPKI origin validation. Encryption is TLS/IPsec, laptop addressing is DHCP, and intra-DC balancing is a different layer.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 6,
    "source_type": "source"
   },
   {
@@ -4543,7 +4543,7 @@
    "correct_index": 0,
    "explanation": "HTTP/2 multiplexes streams over one TCP connection, so any loss blocks all streams until retransmit; QUIC's per-stream reliability confines the stall. QUIC also merges transport+TLS handshakes (1-RTT/0-RTT). No duplicate-send or loss-elimination magic; HTTP/2 does multiplex — that is the irony.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -4559,7 +4559,7 @@
    "correct_index": 0,
    "explanation": "Context propagation is header-based: each hop continues the same trace ID with new spans; OTel libraries auto-inject/extract for HTTP/gRPC/queues. Databases and clock sync are not the mechanism, and crossing boundaries is precisely what tracing does.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 24,
    "source_type": "source"
   },
   {
@@ -4575,7 +4575,7 @@
    "correct_index": 0,
    "explanation": "Multi-window burn-rate alerting (fast burn: page; slow burn: ticket) catches real budget threats while ignoring noise. Per-error paging is fatigue, month-end discovery is too late, and CPU is a cause metric, not the SLO.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 25,
    "source_type": "source"
   },
   {
@@ -4591,7 +4591,7 @@
    "correct_index": 0,
    "explanation": "Term→posting-list lookup is what makes text search fast; shards parallelize and scale it, replicas add availability/read throughput. Elasticsearch is not fully ACID across shards, indexes text (not images), and replicas remain essential.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 16,
    "source_type": "source"
   },
   {
@@ -4607,7 +4607,7 @@
    "correct_index": 0,
    "explanation": "The wire format (Protobuf) is unchanged; the win is transport: per-stream loss isolation and quicker handshakes benefit RPC on unreliable networks. Serialization remains, and message size is format-determined, not transport-determined.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -4623,7 +4623,7 @@
    "correct_index": 0,
    "explanation": "Real multi-cloud means either avoiding provider-native services (losing their value) or building per-cloud stacks (doubling toil), plus cross-cloud data transfer costs. It is a deliberate trade for specific requirements — not free, not mandatory, and DR planning remains.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -4639,7 +4639,7 @@
    "correct_index": 0,
    "explanation": "Offline-first queues local mutations and reconciles later; concurrent edits elsewhere produce conflicts needing a resolution policy. Pushes require connectivity, aesthetics don't prevent conflicts, and mobile storage (especially iOS) is quota-limited and evictable.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -4655,7 +4655,7 @@
    "correct_index": 0,
    "explanation": "Each regime drives concrete controls in its domain: CDE segmentation (PCI), PHI audit trails (HIPAA), erasure workflows (GDPR), audited change/access processes (SOC 2). The mismatched pairings confuse the frameworks' scopes; HIPAA is US law.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 28,
    "source_type": "source"
   },
   {
@@ -4671,7 +4671,7 @@
    "correct_index": 0,
    "explanation": "Golden paths encode best practice as self-service automation — new service in minutes with everything wired. Teams can deviate (with ownership consequences); it is opt-in paved road, not a hard restriction, and definitely not wiki archaeology.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 12,
    "source_type": "source"
   },
   {
@@ -4687,7 +4687,7 @@
    "correct_index": 0,
    "explanation": "CDC tails the WAL, so only committed outbox rows become events — the atomicity comes from the single DB transaction. Apps cannot write to Kafka 'inside' a DB transaction (that is the dual-write problem), and the other options abandon streaming entirely.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 17,
    "source_type": "source"
   },
   {
@@ -4703,7 +4703,7 @@
    "correct_index": 0,
    "explanation": "Routers/topic-exchanges/EventBridge rules match message attributes to destinations — decoupling producers from routing logic. Broadcast-everything is pub/sub fanout without filtering, and temperature/randomness are not routing criteria.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 15,
    "source_type": "source"
   },
   {
@@ -4719,7 +4719,7 @@
    "correct_index": 0,
    "explanation": "Stampede control lets one request rebuild while others serve stale or wait; jitter prevents synchronized expiry of many keys. Uniform shorter TTLs increase stampede frequency, removing the cache guarantees the flood, and blind mass retry is the stampede.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 20,
    "source_type": "source"
   },
   {
@@ -4735,7 +4735,7 @@
    "correct_index": 0,
    "explanation": "SSE covers server→client streaming with plain HTTP (works with HTTP/2, proxies, auto-reconnect built in); WebSockets add complexity justified by two-way traffic (chat, collaborative editing). SSE is native to browsers, and long polling is the fallback, not the optimum.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 7,
    "source_type": "source"
   },
   {
@@ -4751,7 +4751,7 @@
    "correct_index": 0,
    "explanation": "Bulkhead isolation caps each dependency's resource claim, containing the failure. A bigger shared pool delays but not prevents total exhaustion; removing timeouts worsens thread hoarding; and duplicate calls double the load on the sick service.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 19,
    "source_type": "source"
   },
   {
@@ -4767,7 +4767,7 @@
    "correct_index": 0,
    "explanation": "The spectrum trades standing cost for recovery time: backups (hours+), pilot light (core systems idle-ready), warm standby (scaled-down replica), active-active (always serving). Active-active costs the most, backups are slowest, and pilot light keeps minimal-but-real infrastructure running.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 10,
    "source_type": "source"
   },
   {
@@ -4783,7 +4783,7 @@
    "correct_index": 0,
    "explanation": "Width = share of samples; a wide top-of-stack frame is where CPU cycles actually burn (self time). Call counts, memory, and orientation are not what flame-graph width encodes.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 22,
    "source_type": "source"
   },
   {
@@ -4799,7 +4799,7 @@
    "correct_index": 0,
    "explanation": "CRDTs (counters, sets, sequences) are built so merges are order-insensitive and repeatable — replicas always converge (strong eventual consistency). No locks, no coordination, no clock sync; and unlike last-writer-wins, concurrent updates are preserved, not discarded.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 14,
    "source_type": "enhancement"
   },
   {
@@ -4815,7 +4815,7 @@
    "correct_index": 0,
    "explanation": "KRaft internalizes metadata consensus (an event-sourced Raft variant), eliminating the separate ZooKeeper ensemble that your source's Kafka chapter assumes. Consensus is still required — it just runs inside Kafka; partitions scale further, and clients never touch ZooKeeper anymore.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 15,
    "source_type": "enhancement"
   },
   {
@@ -4831,7 +4831,7 @@
    "correct_index": 0,
    "explanation": "Deterministic simulation (FoundationDB, TigerBeetle, Antithesis) controls every scheduling and network decision, exploring orders of magnitude more fault interleavings and replaying any found bug exactly. Production chaos can't replay a lost race. It targets distributed logic, not UI or physical hardware.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 19,
    "source_type": "enhancement"
   },
   {
@@ -4847,7 +4847,7 @@
    "correct_index": 0,
    "explanation": "pgvector with HNSW indexing handles most product-scale semantic search with joins, transactions, and one database to operate. Dedicated stores earn their keep at billion-vector scale or extreme QPS. It stores embeddings (of anything), and its indexes are exactly the point.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 29,
    "source_type": "enhancement"
   },
   {
@@ -4863,7 +4863,7 @@
    "correct_index": 0,
    "explanation": "Range-level Raft replication plus hybrid-logical-clock MVCC gives strongly consistent, horizontally scalable SQL — the engineering synthesis of your Raft, MVCC, and HLC chapters. They specifically avoid global locks and support full SQL transactions; eventual consistency is what they compete against.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 5,
    "source_type": "enhancement"
   },
   {
@@ -4879,7 +4879,7 @@
    "correct_index": 0,
    "explanation": "Postgres 17 replaced the fixed 1GB dead-TID array with an adaptive radix tree — fewer index passes on big tables. MVCC still creates dead tuples and VACUUM still exists (your source's fundamentals stand); it just scales better now.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 4,
    "source_type": "enhancement"
   },
   {
@@ -4895,7 +4895,7 @@
    "correct_index": 0,
    "explanation": "Graviton's price-performance is the draw; the migration cost is a multi-arch build (most managed services and container bases already support arm64). It is a Linux/ARM story (not Windows desktop), x86 remains, and Graviton is a CPU family, not GPUs.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 8,
    "source_type": "enhancement"
   },
   {
@@ -4911,7 +4911,7 @@
    "correct_index": 0,
    "explanation": "DSQL (GA 2025) is AWS's distributed SQL endpoint: scale-to-zero, multi-region writes with strong consistency, OCC instead of lock-based sessions — removing the connection-pool sizing problems your source's RDS chapters describe. It is not a cache, is inherently multi-region, and needs no pooler.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 9,
    "source_type": "enhancement"
   },
   {
@@ -4927,7 +4927,7 @@
    "correct_index": 0,
    "explanation": "Conditional PUTs make S3 a poor-man's CAS/lock service: only one writer wins creating a key, enabling job coordination and atomic manifest commits (the basis of Iceberg on S3). Streaming, image processing, and tiering are different features.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 8,
    "source_type": "enhancement"
   },
   {
@@ -4943,7 +4943,7 @@
    "correct_index": 0,
    "explanation": "WebTransport rides QUIC: multiple independent streams (no head-of-line blocking) plus unreliable datagrams — ideal for games, live media, and real-time collaboration where WebSocket's single ordered stream limits. It is a web platform API, unrelated to CSS, DNS, or shipping.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 7,
    "source_type": "enhancement"
   },
   {
@@ -4959,7 +4959,7 @@
    "correct_index": 0,
    "explanation": "Classic handshakes expose the SNI hostname in cleartext; ECH encrypts the inner hello to the frontend's public key. IPs remain visible (routing needs them), card data was already inside encrypted TLS, and the connection itself is still observable — just not the specific hostname.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 6,
    "source_type": "enhancement"
   },
   {
@@ -4975,7 +4975,7 @@
    "correct_index": 0,
    "explanation": "Adversaries can store ciphertext and wait; PQC key exchange protects today's sessions against tomorrow's cryptanalysis. Hybrid mode keeps classical security if ML-KEM has flaws. Symmetric AES-256 is considered quantum-resistant (Grover only halves bits), handshakes get bigger, and classical crypto is being phased out gradually, not banned.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 27,
    "source_type": "enhancement"
   },
   {
@@ -4991,7 +4991,7 @@
    "correct_index": 0,
    "explanation": "Ingress froze at a minimal spec, pushing real features into non-portable annotations; Gateway API standardizes advanced routing with clear infra/app-team role boundaries and mesh extension (GAMMA). Load balancers remain underneath, conformance spans many implementations, and Ingress did route HTTP — just too simply.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 12,
    "source_type": "enhancement"
   },
   {
@@ -5007,7 +5007,7 @@
    "correct_index": 0,
    "explanation": "Ambient mode (ztunnel per node, optional waypoint proxies for L7) and Cilium's eBPF datapath deliver mesh guarantees without per-pod Envoys — no injection, no sidecar upgrades, big resource savings. Encryption stays; apps stay unmodified.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 18,
    "source_type": "enhancement"
   },
   {
@@ -5023,7 +5023,7 @@
    "correct_index": 0,
    "explanation": "Karpenter reads pending pods and launches exactly-fitting instances (any type, spot/on-demand) without pre-defined ASG shapes, then bin-packs and consolidates continuously. It handles far more than scale-to-zero, removes (not adds) manual choices, and targets cloud APIs.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 12,
    "source_type": "enhancement"
   },
   {
@@ -5039,7 +5039,7 @@
    "correct_index": 0,
    "explanation": "WASM's instant start and capability-based sandbox fit extensibility points (proxy filters, FaaS at edge, plugin systems). It does not replace kernels or host heavyweight stateful databases, and it escaped the browser years ago (WASI, Wasmtime, Spin).",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 12,
    "source_type": "enhancement"
   },
   {
@@ -5055,7 +5055,7 @@
    "correct_index": 0,
    "explanation": "Wide events (Honeycomb-style) keep full high-cardinality context (user, build, feature flags, timing) queryable ad hoc — answering questions dashboards were never built for. OTel's structured spans converge on this. Cables, error-only logs, and blind heavy sampling miss the idea.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 24,
    "source_type": "enhancement"
   },
   {
@@ -5071,7 +5071,7 @@
    "correct_index": 0,
    "explanation": "2026-era AIOps accelerates diagnosis and documentation; accountable humans still approve mitigations (the automation is supervised). Full autonomy remains inappropriate for consequential actions, deletion isn't triage, and long-horizon incident prophecy is fiction.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 25,
    "source_type": "enhancement"
   },
   {
@@ -5087,7 +5087,7 @@
    "correct_index": 0,
    "explanation": "LLM features add cost (tokens), UX (TTFT for streaming), and quality (grounding/eval scores) dimensions that classic RED metrics miss; prompt/model versions become deployment artifacts to regress against. RPS still matters but is insufficient; the others are jokes.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 30,
    "source_type": "enhancement"
   },
   {
@@ -5103,7 +5103,7 @@
    "correct_index": 0,
    "explanation": "eBPF collects stack samples kernel-side across every process — always on, negligible overhead, no instrumentation — turning flame graphs into a continuous signal (now an OTel profile type). Traditional stop-the-world or high-overhead profilers were lab tools; nothing was outlawed.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 22,
    "source_type": "enhancement"
   },
   {
@@ -5119,7 +5119,7 @@
    "correct_index": 0,
    "explanation": "USE is a resource-oriented checklist: for CPU, memory, disk, network — measure utilization, saturation (queue depth, wait), and error counts to localize bottlenecks fast. The other expansions are invented; the real one pairs with RED (service-oriented) metrics.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 22,
    "source_type": "enhancement"
   },
   {
@@ -5135,7 +5135,7 @@
    "correct_index": 0,
    "explanation": "Before MCP every AI app built custom integrations per tool; MCP servers expose tools/resources/prompts over a standard JSON-RPC protocol any client can consume (Claude, IDEs, agent frameworks). It is an integration standard — not GPU, schema, or compression tech.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 30,
    "source_type": "enhancement"
   },
   {
@@ -5151,7 +5151,7 @@
    "correct_index": 0,
    "explanation": "Supervisor/orchestrator patterns centralize planning and quality control while workers specialize (research, code, review). Weights are not trained mid-task, equality describes peer/swarm topologies (a different choice), and UI is not the supervisor's job.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 30,
    "source_type": "enhancement"
   },
   {
@@ -5167,7 +5167,7 @@
    "correct_index": 0,
    "explanation": "Verification of k drafted tokens costs about one large-model step; acceptance rates make generation 2-3x faster with provably unchanged outputs. It does not skip or degrade output, and universal answer caching is impossible.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 29,
    "source_type": "enhancement"
   },
   {
@@ -5183,7 +5183,7 @@
    "correct_index": 0,
    "explanation": "Modern practice curates context deliberately: relevance-ranked retrieval, summarized memory, minimal tool schemas — because attention, cost, and quality degrade with bloat. Windows are finite and priced per token; the engineer controls composition; and pasting everything is the anti-pattern.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 29,
    "source_type": "enhancement"
   },
   {
@@ -5199,7 +5199,7 @@
    "correct_index": 0,
    "explanation": "WebAuthn signs a challenge tied to the real origin; a look-alike domain gets no valid signature, and there is nothing to type or relay. Passwords/OTP can be captured by real-time proxy phishing. Passkeys are keypairs (not passwords), work anywhere, and involve no SMS.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 26,
    "source_type": "enhancement"
   },
   {
@@ -5215,7 +5215,7 @@
    "correct_index": 0,
    "explanation": "You cannot migrate what you cannot see: inventory and crypto-agility come first, then hybrid deployments on long-lived/exposed data paths (EU roadmap: start by end-2026). Waiting forfeits harvest-now-decrypt-later protection, and the other options are destructive nonsense.",
    "difficulty": 3,
-   "day_assigned": 20,
+   "day_assigned": 27,
    "source_type": "enhancement"
   },
   {
@@ -5231,7 +5231,7 @@
    "correct_index": 0,
    "explanation": "SLSA L3 = non-falsifiable provenance from an isolated build service (e.g., GitHub Actions with attestations, Sigstore signing) — countering build-system compromise like SolarWinds. Promises and container usage are not provenance, and private software supply chains face the same attacks.",
    "difficulty": 2,
-   "day_assigned": 8,
+   "day_assigned": 27,
    "source_type": "enhancement"
   },
   {
@@ -5247,7 +5247,7 @@
    "correct_index": 0,
    "explanation": "At-rest and in-transit encryption leave data plaintext in RAM during processing; TEEs (Nitro Enclaves, TDX, SEV-SNP) close that gap and attestation proves the enclave's identity — key for regulated multi-party computation. Review is a process control, not a data state.",
    "difficulty": 3,
-   "day_assigned": 21,
+   "day_assigned": 27,
    "source_type": "enhancement"
   },
   {
@@ -5263,7 +5263,7 @@
    "correct_index": 0,
    "explanation": "DORA (in force Jan 2025) imposes structured incident classification/reporting deadlines, threat-led penetration testing, and oversight of critical vendors (including cloud). Silence and internal-only handling violate it; revocation is not automatic but sanctions exist.",
    "difficulty": 2,
-   "day_assigned": 9,
+   "day_assigned": 28,
    "source_type": "enhancement"
   },
   {
@@ -5279,7 +5279,7 @@
    "correct_index": 0,
    "explanation": "NIS2 broadens scope (energy, health, digital infrastructure, manufacturing...), makes management personally accountable, and tightens reporting timelines; a proposed amendment adds explicit PQC requirements. Banks specifically fall under DORA (lex specialis); reporting increased, not vanished.",
    "difficulty": 2,
-   "day_assigned": 10,
+   "day_assigned": 28,
    "source_type": "enhancement"
   },
   {
@@ -5295,7 +5295,7 @@
    "correct_index": 0,
    "explanation": "Creditworthiness assessment is on the Annex III high-risk list: providers/deployers owe documented risk controls, quality data, transparency, and human oversight through the 2026-2027 phase-in. It is regulated but not banned, and 'just math' is not a recognized exemption.",
    "difficulty": 3,
-   "day_assigned": 15,
+   "day_assigned": 31,
    "source_type": "enhancement"
   },
   {
@@ -5311,7 +5311,7 @@
    "correct_index": 0,
    "explanation": "Client-side skimmers exfiltrate card data from the browser via compromised third-party scripts; 4.0 requires knowing/authorizing every script and detecting unauthorized changes (CSP, SRI, monitoring). Other attack classes are covered by different requirements.",
    "difficulty": 3,
-   "day_assigned": 16,
+   "day_assigned": 28,
    "source_type": "enhancement"
   },
   {
@@ -5327,7 +5327,7 @@
    "correct_index": 0,
    "explanation": "AsyncAPI specs declare topics/channels, message payloads (often Avro/JSON Schema), and bindings — giving EDA the tooling ecosystem REST has enjoyed. Brokers still carry the messages; no code paradigm conversion happens; it is a spec, not a framework.",
    "difficulty": 2,
-   "day_assigned": 11,
+   "day_assigned": 15,
    "source_type": "enhancement"
   },
   {
@@ -5343,7 +5343,7 @@
    "correct_index": 0,
    "explanation": "BFFs prevent one-size-fits-none APIs: the mobile BFF aggregates and trims for small screens; the web BFF keeps tokens in httpOnly sessions (OAuth BFF pattern). With one simple client it is overhead; it complements (sits behind) the gateway.",
    "difficulty": 2,
-   "day_assigned": 12,
+   "day_assigned": 18,
    "source_type": "enhancement"
   },
   {
@@ -5359,7 +5359,7 @@
    "correct_index": 0,
    "explanation": "Instant rails remove the card world's authorization-capture gap and chargeback safety net: money moves in seconds, permanently. That forces real-time fraud decisions, 24/7 ops, and continuous liquidity management. Batch windows and leisurely fraud review are the old model.",
    "difficulty": 2,
-   "day_assigned": 13,
+   "day_assigned": 31,
    "source_type": "enhancement"
   },
   {
@@ -5375,7 +5375,7 @@
    "correct_index": 0,
    "explanation": "ISO 20022 messages carry far more structured detail than legacy MT formats — machine-actionable data that automates matching and improves analytics (Fedwire migrated 2025; SWIFT MT coexistence ended Nov 2025). It carries more data, is the global standard, and ledgers remain.",
    "difficulty": 2,
-   "day_assigned": 14,
+   "day_assigned": 31,
    "source_type": "enhancement"
   },
   {
@@ -5391,7 +5391,7 @@
    "correct_index": 0,
    "explanation": "Under the GENIUS Act framework (2025), regulated stablecoins still demand new engineering: verifying reserves, understanding chain finality (when is settlement final?), managing ramps, and meeting AML/travel-rule duties. It differs materially from cards, pegs can wobble, and KYC intensifies rather than disappears.",
    "difficulty": 3,
-   "day_assigned": 17,
+   "day_assigned": 31,
    "source_type": "enhancement"
   },
   {
@@ -5407,7 +5407,7 @@
    "correct_index": 0,
    "explanation": "Tiered storage decouples retention from broker storage: long history lives cheaply in S3 while recent segments stay on fast local disks; 2026 'diskless topics' proposals go further. Retention grows (not shrinks), disks shrink (not grow), and Kafka remains a log, not a database.",
    "difficulty": 3,
-   "day_assigned": 18,
+   "day_assigned": 16,
    "source_type": "enhancement"
   },
   {
@@ -5423,7 +5423,7 @@
    "correct_index": 0,
    "explanation": "Iceberg's metadata layer turns files into tables: writers commit new snapshots atomically (conditional writes), readers get consistent versions and can time-travel, and schemas/partitions evolve safely — the lakehouse foundation (S3 Tables manages it natively). It runs on object storage, not instead of it.",
    "difficulty": 3,
-   "day_assigned": 19,
+   "day_assigned": 16,
    "source_type": "enhancement"
   },
   {
